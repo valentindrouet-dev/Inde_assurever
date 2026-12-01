@@ -1,0 +1,45 @@
+name: Déploiement
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Numéro de version
+        run: |
+          V="v1.${{ github.run_number }}"
+          SHA="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          DATE="$(TZ=Europe/Paris date +'%d/%m/%Y %H:%M')"
+          printf "window.APP_VERSION = '%s';\nwindow.APP_BUILD = '%s · %s';\n" "$V" "$DATE" "$SHA" > version.js
+          sed -i "s/__VERSION__/$V-$SHA/" sw.js
+          echo "Version $V ($DATE, $SHA)"
+
+      - name: Préparer le site
+        run: |
+          mkdir _site
+          cp -r index.html style.css app.js data.js version.js sw.js manifest.webmanifest icons fonts _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

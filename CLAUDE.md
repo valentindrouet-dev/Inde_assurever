@@ -1,0 +1,23 @@
+# Appli de tournage Inde · Assurever
+
+Petite appli web installable sur iPhone (PWA), hors connexion, pour le tournage du Trophée Assurever en Inde (6-11 déc. 2026). Utilisateur unique : Valentin.
+
+## Structure
+
+- `data.js` : programme SITA jour par jour, plans à tourner, alertes, interviews, cartes. Modifier le contenu de base ici.
+- `app.js` : logique et rendu (JS sans framework, sans build). L'état utilisateur est dans `localStorage` (clé `inde-assurever-v1`) : plans cochés (avec l'heure), plans ajoutés, horaires décalés, notes, interviews, cartes, copies SSD.
+- `style.css` : style « carnet d'aventure » (parchemin, rouge #B0141D, IM Fell English SC + Instrument Sans, polices hébergées dans `fonts/`).
+- `sw.js` : service worker, cache de tous les fichiers pour le hors connexion.
+- `version.js` : numéro de version affiché en bas de chaque écran.
+
+## Version
+
+La version change automatiquement à chaque push sur `main` : le workflow `.github/workflows/deploy.yml` réécrit `version.js` (`v1.<numéro de run>` + date + commit) et remplace `__VERSION__` dans `sw.js`, ce qui force la mise à jour du cache sur l'iPhone. Ne pas éditer ces valeurs à la main. Pour un changement majeur, passer `v1.` à `v2.` dans le workflow.
+
+Tout nouveau fichier servi doit être ajouté à la liste `FILES` de `sw.js` et à l'étape « Préparer le site » du workflow.
+
+## Règles
+
+- Ne jamais changer la clé `localStorage` ni renommer les `id` de `data.js` (jours, moments, plans, interviews, cartes) : les données cochées sur le téléphone seraient perdues.
+- Interface en français, cibles tactiles de 44 px minimum.
+- Tester sur un iPhone simulé (Playwright) avant de pousser.

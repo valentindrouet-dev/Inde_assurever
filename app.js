@@ -1,0 +1,385 @@
+// Appli de tournage Inde · Assurever
+// Données de base : data.js. Tout ce qui est fait sur le téléphone est gardé dans localStorage.
+(() => {
+  'use strict';
+  const P = window.PROGRAMME;
+  const VERSION = window.APP_VERSION || 'dev';
+  const BUILD = window.APP_BUILD || '';
+  const KEY = 'inde-assurever-v1';
+  const ETATS = ['En caméra', 'Pleine', 'Copiée ×2', 'Formatée'];
+  const ETAT_COUL = ['#2B1D10', '#B0141D', '#3F6131', '#6B5233'];
+  const CATS = ['Dirigeant', 'Agence', 'Commercial', 'VIP'];
+
+  // ---------- État ----------
+  const vide = () => ({
+    done: {},        // planId -> heure ISO à laquelle il a été coché
+    extras: {},      // momentId -> [{id,label}] plans ajoutés
+    heures: {},      // momentId -> "HHhMM" horaire décalé
+    notes: {},       // jourId -> texte
+    itvDone: {},     // interviewId -> heure ISO
+    itvEdits: {},    // interviewId -> champs modifiés (ou {supprime:true})
+    itvExtra: [],    // interviews ajoutées
+    cartes: {},      // carteId -> index d'état
+    cartesExtra: [], // cartes ajoutées
+    copies: {},      // jourId -> { camera: [ssd1, ssd2] }
+    tab: 'jour', jour: 'j1', filtre: 'Tous'
+  });
+  let S = vide();
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* stockage vide */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible sur ce téléphone'); } };
+  let edit = null; // formulaire ouvert : {type, id}
+
+  // Jour du voyage selon l'heure indienne
+  const todayIndia = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const jourAuj = P.jours.find((j) => j.date === todayIndia);
+  if (jourAuj) S.jour = jourAuj.id;
+  if (!P.jours.some((j) => j.id === S.jour)) S.jour = 'j1';
+
+  // ---------- Utilitaires ----------
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const minutes = (h) => { const m = /^(\d{1,2})h(\d{2})$/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+  const toInput = (h) => { const m = /^(\d{1,2})h(\d{2})$/.exec(h || ''); return m ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
+  const fromInput = (v) => { const m = /^(\d{2}):(\d{2})$/.exec(v || ''); return m ? m[1] + 'h' + m[2] : null; };
+  const hhmm = (iso) => { try { return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(':', 'h'); } catch (e) { return ''; } };
+  const jour = () => P.jours.find((j) => j.id === S.jour);
+  const plansDe = (m) => [...m.plans, ...(S.extras[m.id] || []).map((p) => ({ ...p, ajoute: true }))];
+  const heureDe = (m) => S.heures[m.id] || m.heure;
+  const momentsDe = (j) => [...j.moments].sort((a, b) => minutes(heureDe(a)) - minutes(heureDe(b)));
+  const compte = (j) => { let t = 0, d = 0; j.moments.forEach((m) => plansDe(m).forEach((p) => { t++; if (S.done[p.id]) d++; })); return { t, d }; };
+  const interviews = () => [...P.interviews, ...S.itvExtra]
+    .map((i) => ({ ...i, ...(S.itvEdits[i.id] || {}) }))
+    .filter((i) => !i.supprime);
+  const cartes = () => [...P.cartes, ...S.cartesExtra];
+  const copiesDe = (jid) => {
+    const c = S.copies[jid] || {};
+    return P.cameras.map((cam) => ({ cam, v: c[cam] || [false, false] }));
+  };
+  const versionLine = () => `<p class="version">Version ${esc(VERSION)}${BUILD ? ' · ' + esc(BUILD) : ''}</p>`;
+
+  function toast(msg, actionLabel, action) {
+    const t = $('toast');
+    t.innerHTML = `<span>${esc(msg)}</span>` + (actionLabel ? `<button type="button">${esc(actionLabel)}</button>` : '');
+    t.hidden = false;
+    if (actionLabel) t.querySelector('button').onclick = action;
+    clearTimeout(toast.timer);
+    if (!actionLabel) toast.timer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  // ---------- En-têtes ----------
+  const dayPills = () => `<div class="days" role="group" aria-label="Jours">${P.jours.map((j) =>
+    `<button type="button" data-act="day" data-id="${j.id}" aria-current="${j.id === S.jour}" class="${jourAuj && jourAuj.id === j.id ? 'today' : ''}">${j.court}</button>`).join('')}</div>`;
+
+  function header() {
+    const j = jour();
+    if (S.tab === 'jour') {
+      const { t, d } = compte(j);
+      return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span><span>soleil ${esc(j.soleil)}</span></div>
+        <h1>${esc(j.titre)}</h1>${dayPills()}
+        <div class="progress"><div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} plans</div>`;
+    }
+    if (S.tab === 'interviews') {
+      const all = interviews();
+      const n = all.filter((i) => S.itvDone[i.id]).length;
+      return `<div class="meta"><span>${n} faite${n > 1 ? 's' : ''} sur ${all.length}</span></div><h1>Interviews</h1>
+        <div class="chips">${['Tous', ...CATS].map((c) => `<button type="button" data-act="filtre" data-id="${c}" aria-pressed="${S.filtre === c}">${c}</button>`).join('')}</div>`;
+    }
+    const titre = S.tab === 'technique' ? 'Technique' : 'Bilan du jour';
+    return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span></div><h1>${titre}</h1>${dayPills()}`;
+  }
+
+  // ---------- Vue Jour ----------
+  function vueJour() {
+    const j = jour();
+    const html = momentsDe(j).map((m) => {
+      const h = heureDe(m);
+      const decale = S.heures[m.id] && S.heures[m.id] !== m.heure;
+      const timeCell = edit && edit.type === 'time' && edit.id === m.id
+        ? `<div></div>`
+        : `<button type="button" class="time" data-act="edit-time" data-id="${m.id}" aria-label="Décaler l'horaire">${esc(h)}${decale ? `<small>${esc(m.heure)}</small>` : ''}</button>`;
+      const timeForm = edit && edit.type === 'time' && edit.id === m.id ? `
+        <form class="form" data-form="time" data-id="${m.id}">
+          <label class="f">Nouvel horaire<input type="time" name="h" value="${toInput(h)}" required></label>
+          <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button>${decale ? `<button type="button" class="cancel" data-act="reset-time" data-id="${m.id}">Horaire SITA</button>` : ''}<button class="ok">OK</button></div>
+        </form>` : '';
+      const plans = plansDe(m).map((p) => {
+        const on = !!S.done[p.id];
+        return `<div class="plan"><button type="button" class="check" data-act="plan" data-id="${p.id}" aria-pressed="${on}">
+            <span class="dot">${on ? '✓' : ''}</span><span class="lbl">${esc(p.label)}</span>${on ? `<span class="when">${hhmm(S.done[p.id])}</span>` : ''}</button>
+            ${p.ajoute ? `<button type="button" class="del" data-act="del-plan" data-m="${m.id}" data-id="${p.id}" aria-label="Supprimer ce plan">×</button>` : ''}</div>`;
+      }).join('');
+      const addForm = edit && edit.type === 'plan' && edit.id === m.id ? `
+        <form class="form" data-form="plan" data-id="${m.id}">
+          <input type="text" name="label" placeholder="Plan ou note à ajouter" required autocomplete="off">
+          <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div>
+        </form>` : `<button type="button" class="ghost small" style="margin-top:8px" data-act="add-plan" data-id="${m.id}">+ plan</button>`;
+      return `<section class="moment">${timeCell}<div>
+          <div class="mt">${esc(m.titre)}</div><div class="ms">${esc(m.sous || '')}</div>
+          ${m.chapitre ? `<span class="chap">${esc(m.chapitre)}</span>` : ''}
+          ${timeForm}
+          ${m.alerte ? `<div class="alert">${esc(m.alerte)}</div>` : ''}
+          ${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}
+          ${plans}${addForm}</div></section>`;
+    }).join('');
+    return html + `<h2>Notes du jour</h2>
+      <textarea id="notes" data-jour="${j.id}" placeholder="Lumière, imprévus, idées de montage…">${esc(S.notes[j.id] || '')}</textarea>` + versionLine();
+  }
+
+  // ---------- Vue Interviews ----------
+  function formPersonne(i) {
+    return `<form class="form" data-form="itv" data-id="${i ? i.id : ''}">
+      <label class="f">Nom<input type="text" name="nom" value="${esc(i && i.nom !== '[NOM]' ? i.nom : '')}" required autocomplete="off"></label>
+      <label class="f">Fonction<input type="text" name="role" value="${esc(i ? i.role : '')}" autocomplete="off"></label>
+      <div class="row">
+        <label class="f" style="flex:1">Profil<select name="cat">${CATS.map((c) => `<option${i && i.cat === c ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+        <label class="f" style="flex:1">Jour<select name="jour">${P.jours.map((j) => `<option value="${j.id}"${(i ? i.jour : S.jour) === j.id ? ' selected' : ''}>${j.court} · ${esc(j.label)}</option>`).join('')}</select></label>
+      </div>
+      <label class="f">Où<input type="text" name="ou" value="${esc(i ? i.ou : '')}" autocomplete="off"></label>
+      <div class="row">${i ? `<button type="button" class="cancel" data-act="del-itv" data-id="${i.id}">Supprimer</button>` : ''}<button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">OK</button></div>
+    </form>`;
+  }
+  function vueInterviews() {
+    const list = interviews().filter((i) => S.filtre === 'Tous' || i.cat === S.filtre);
+    const rows = list.map((i) => {
+      if (edit && edit.type === 'itv' && edit.id === i.id) return `<div style="padding:8px 0">${formPersonne(i)}</div>`;
+      const on = !!S.itvDone[i.id];
+      const j = P.jours.find((x) => x.id === i.jour);
+      return `<div class="person">
+        <button type="button" class="round" data-act="itv" data-id="${i.id}" aria-pressed="${on}" aria-label="Interview faite">${on ? '✓' : ''}</button>
+        <div class="pinfo">
+          <div class="pname"><span>${esc(i.nom)}</span><span class="tag">${esc(i.cat)}</span></div>
+          <div class="prole">${esc(i.role || '')}</div>
+          <div class="pwhere">${esc(i.ou || '')}${j ? ' · ' + j.court + ' ' + esc(j.label) : ''}${on ? ' · faite à ' + hhmm(S.itvDone[i.id]) : ''}</div>
+          <button type="button" class="link" data-act="edit-itv" data-id="${i.id}">Modifier</button>
+        </div></div>`;
+    }).join('') || '<p class="hint">Personne dans ce profil.</p>';
+    const add = edit && edit.type === 'itv' && edit.id === '' ? formPersonne(null) : `<button type="button" class="ghost" data-act="add-itv">+ Ajouter une personne</button>`;
+    return rows + add + `<p class="hint">Les noms entre crochets sont à compléter avec la liste Assurever.</p>` + versionLine();
+  }
+
+  // ---------- Vue Technique ----------
+  function vueTechnique() {
+    const j = jour();
+    const cards = cartes().map((c) => {
+      const s = S.cartes[c.id] || 0;
+      return `<button type="button" class="card" data-act="carte" data-id="${c.id}">
+        <span class="l1"><b>${esc(c.nom)}</b><span class="st" style="color:${ETAT_COUL[s]}">${ETATS[s]}</span></span>
+        <span class="steps">${ETATS.map((_, k) => `<i class="${k <= s ? 'on' : ''}"></i>`).join('')}</span></button>`;
+    }).join('');
+    const addCard = edit && edit.type === 'carte' ? `
+      <form class="form" data-form="carte"><input type="text" name="nom" placeholder="Ex. A7S-A · carte 3" required autocomplete="off">
+      <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div></form>`
+      : `<button type="button" class="ghost" data-act="add-carte">+ Ajouter une carte</button>`;
+    const grid = copiesDe(j.id).map(({ cam, v }) => `<span class="cam">${esc(cam)}</span>` +
+      v.map((on, k) => `<button type="button" class="sq" data-act="copie" data-cam="${esc(cam)}" data-k="${k}" aria-pressed="${on}" aria-label="${esc(cam)} sur ${esc(P.ssd[k])}">${on ? '✓' : ''}</button>`).join('')).join('');
+    return `<h2>Cartes mémoire</h2><p class="sub">Touche une carte pour passer à l'étape suivante. Un appui long remet à zéro.</p>
+      <div class="legend">${ETATS.map((e) => `<span>${e}</span>`).join('')}</div>${cards}${addCard}
+      <h2>Copies du soir · ${j.court}</h2><p class="sub">Copie vérifiée sur chaque SSD, par caméra.</p>
+      <div class="grid3"><span></span>${P.ssd.map((s) => `<span class="h">${esc(s)}</span>`).join('')}${grid}</div>
+      <div class="warn" style="margin-top:14px">Ne formate une carte qu'une fois sa copie faite sur les deux SSD.</div>` + versionLine();
+  }
+
+  // ---------- Vue Bilan ----------
+  function bilanData(j) {
+    const { t, d } = compte(j);
+    const restants = [];
+    momentsDe(j).forEach((m) => plansDe(m).forEach((p) => { if (!S.done[p.id]) restants.push({ m, p }); }));
+    const itvJour = interviews().filter((i) => i.jour === j.id);
+    const itvFaites = itvJour.filter((i) => S.itvDone[i.id]);
+    const cps = copiesDe(j.id);
+    const nCopies = cps.reduce((n, c) => n + c.v.filter(Boolean).length, 0);
+    const manque = cps.filter((c) => !c.v[0] || !c.v[1]).map((c) => {
+      if (!c.v[0] && !c.v[1]) return `${c.cam} : aucune copie faite.`;
+      return `${c.cam} : copie sur le ${!c.v[0] ? P.ssd[0] : P.ssd[1]} à faire.`;
+    });
+    const pleines = cartes().filter((c) => (S.cartes[c.id] || 0) === 1).map((c) => `${c.nom} pleine, pas encore copiée.`);
+    return { t, d, restants, itvJour, itvFaites, nCopies, totalCopies: cps.length * 2, manque: [...manque, ...pleines] };
+  }
+  function vueBilan() {
+    const j = jour();
+    const b = bilanData(j);
+    const rest = b.restants.length
+      ? b.restants.map(({ m, p }) => `<div class="item"><div class="t">${esc(p.label)}</div><div class="s">${esc(heureDe(m))} · ${esc(m.titre)}</div></div>`).join('')
+      : '<div class="ok-line">Tous les plans du jour sont cochés.</div>';
+    const itvRest = b.itvJour.filter((i) => !S.itvDone[i.id]).map((i) => `<div class="item"><div class="t">Interview ${esc(i.cat)} · ${esc(i.nom)}</div><div class="s">${esc(i.ou || '')}</div></div>`).join('');
+    const dormir = b.manque.length ? `<div class="warn">${b.manque.map(esc).join('<br>')}</div>` : '<div class="ok-line">Toutes les copies sont faites.</div>';
+    return `<div class="stats">
+        <div class="stat"><b>${b.d}/${b.t}</b><span>plans faits</span></div>
+        <div class="stat"><b>${b.itvFaites.length}/${b.itvJour.length}</b><span>interviews</span></div>
+        <div class="stat"><b>${b.nCopies}/${b.totalCopies}</b><span>copies SSD</span></div></div>
+      <h2>À rattraper</h2>${rest}${itvRest}
+      <h2>Avant de dormir</h2>${dormir}
+      <h2>Notes du jour</h2><textarea id="notes" data-jour="${j.id}" placeholder="Lumière, imprévus, idées de montage…">${esc(S.notes[j.id] || '')}</textarea>
+      <h2>Pour Claude</h2>
+      <button type="button" class="primary" data-act="export-jour">Exporter ${j.court} pour Claude</button>
+      <button type="button" class="secondary" data-act="copy-jour">Copier le bilan en texte</button>
+      <button type="button" class="secondary" data-act="export-tout">Exporter tout le voyage</button>
+      <p class="hint">Envoie le fichier ou colle le texte dans le chat avec Claude.</p>
+      <h2>Sauvegarde</h2>
+      <p class="sub">L'export de tout le voyage sert aussi de sauvegarde. Pour la recharger sur un autre téléphone :</p>
+      <label class="secondary" style="display:flex;align-items:center;justify-content:center">Restaurer une sauvegarde<input type="file" id="restore" accept="application/json,.json" hidden></label>` + versionLine();
+  }
+
+  // ---------- Exports ----------
+  function exportJour(j) {
+    const b = bilanData(j);
+    return {
+      moments: momentsDe(j).map((m) => ({
+        heure: heureDe(m), heure_prevue: m.heure, titre: m.titre, chapitre: m.chapitre || '',
+        plans: plansDe(m).map((p) => ({ plan: p.label, fait: !!S.done[p.id], coche_a: S.done[p.id] || null, ajoute_sur_place: !!p.ajoute }))
+      })),
+      interviews: b.itvJour.map((i) => ({ nom: i.nom, profil: i.cat, fonction: i.role, ou: i.ou, faite: !!S.itvDone[i.id], faite_a: S.itvDone[i.id] || null })),
+      copies: Object.fromEntries(copiesDe(j.id).map((c) => [c.cam, { [P.ssd[0]]: c.v[0], [P.ssd[1]]: c.v[1] }])),
+      notes: S.notes[j.id] || ''
+    };
+  }
+  const entete = () => ({ appli: 'Tournage Inde Assurever', version: VERSION, build: BUILD, exporte_le: new Date().toISOString(), fuseau_horaires_coches: 'heure ISO (UTC), Inde = UTC+5h30' });
+  function texteJour(j) {
+    const e = exportJour(j);
+    const l = [`Bilan ${j.court} · ${j.label} · ${j.titre} (appli ${VERSION})`, ''];
+    e.moments.forEach((m) => {
+      l.push(`${m.heure}${m.heure !== m.heure_prevue ? ' (prévu ' + m.heure_prevue + ')' : ''} · ${m.titre} [${m.chapitre}]`);
+      m.plans.forEach((p) => l.push(`  ${p.fait ? '[x]' : '[ ]'} ${p.plan}${p.coche_a ? ' · ' + hhmm(p.coche_a) : ''}${p.ajoute_sur_place ? ' (ajouté)' : ''}`));
+    });
+    l.push('', 'Interviews :');
+    e.interviews.forEach((i) => l.push(`  ${i.faite ? '[x]' : '[ ]'} ${i.nom} · ${i.profil} · ${i.ou}`));
+    l.push('', 'Copies :');
+    Object.entries(e.copies).forEach(([cam, v]) => l.push(`  ${cam} : ${Object.entries(v).map(([s, ok]) => s + ' ' + (ok ? 'OK' : 'non')).join(', ')}`));
+    l.push('', 'Notes :', e.notes || '(aucune)');
+    return l.join('\n');
+  }
+  async function partager(nom, obj) {
+    const json = JSON.stringify(obj, null, 2);
+    const file = new File([json], nom, { type: 'application/json' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nom }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  // ---------- Rendu ----------
+  function render() {
+    const main = $('main');
+    const y = main.scrollTop;
+    $('top').innerHTML = header();
+    main.innerHTML = { jour: vueJour, interviews: vueInterviews, technique: vueTechnique, bilan: vueBilan }[S.tab]();
+    main.scrollTop = y;
+    document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
+    const f = main.querySelector('form input, form select');
+    if (f && edit) f.focus();
+  }
+  const go = () => { save(); render(); };
+
+  // ---------- Actions ----------
+  document.addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-act]');
+    if (!el) return;
+    const { act, id } = el.dataset;
+    switch (act) {
+      case 'tab': S.tab = el.dataset.tab; edit = null; save(); render(); $('main').scrollTop = 0; return;
+      case 'day': S.jour = id; edit = null; save(); render(); $('main').scrollTop = 0; return;
+      case 'filtre': S.filtre = id; return go();
+      case 'plan': if (S.done[id]) delete S.done[id]; else S.done[id] = new Date().toISOString(); return go();
+      case 'add-plan': edit = { type: 'plan', id }; return render();
+      case 'del-plan': S.extras[el.dataset.m] = (S.extras[el.dataset.m] || []).filter((p) => p.id !== id); delete S.done[id]; return go();
+      case 'edit-time': edit = { type: 'time', id }; return render();
+      case 'reset-time': delete S.heures[id]; edit = null; return go();
+      case 'cancel': edit = null; return render();
+      case 'itv': if (S.itvDone[id]) delete S.itvDone[id]; else S.itvDone[id] = new Date().toISOString(); return go();
+      case 'edit-itv': edit = { type: 'itv', id }; return render();
+      case 'add-itv': edit = { type: 'itv', id: '' }; return render();
+      case 'del-itv':
+        if (!confirm('Supprimer cette personne ?')) return;
+        if (S.itvExtra.some((i) => i.id === id)) S.itvExtra = S.itvExtra.filter((i) => i.id !== id);
+        else S.itvEdits[id] = { ...(S.itvEdits[id] || {}), supprime: true };
+        delete S.itvDone[id]; edit = null; return go();
+      case 'carte': S.cartes[id] = ((S.cartes[id] || 0) + 1) % ETATS.length; return go();
+      case 'add-carte': edit = { type: 'carte' }; return render();
+      case 'copie': {
+        const j = S.jour, cam = el.dataset.cam, k = +el.dataset.k;
+        S.copies[j] = S.copies[j] || {};
+        const v = (S.copies[j][cam] || [false, false]).slice(); v[k] = !v[k]; S.copies[j][cam] = v;
+        return go();
+      }
+      case 'export-jour': { const j = jour(); return partager(`inde-${j.court}-${j.date}.json`, { ...entete(), jour: { id: j.id, date: j.date, titre: j.titre }, ...exportJour(j) }); }
+      case 'export-tout': return partager(`inde-voyage-${new Date().toISOString().slice(0, 10)}.json`, {
+        ...entete(), jours: P.jours.map((j) => ({ id: j.id, date: j.date, titre: j.titre, ...exportJour(j) })),
+        cartes: cartes().map((c) => ({ carte: c.nom, etat: ETATS[S.cartes[c.id] || 0] })),
+        sauvegarde: S
+      });
+      case 'copy-jour': {
+        const txt = texteJour(jour());
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Bilan copié'), () => toast('Copie impossible'));
+        else toast('Copie impossible');
+        return;
+      }
+    }
+  });
+
+  // Appui long sur une carte : remise à « En caméra »
+  let pressTimer = null;
+  document.addEventListener('pointerdown', (ev) => {
+    const el = ev.target.closest('[data-act="carte"]');
+    if (!el) return;
+    pressTimer = setTimeout(() => { pressTimer = 'fired'; S.cartes[el.dataset.id] = 0; go(); toast('Carte remise en caméra'); }, 650);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => document.addEventListener(t, () => { if (pressTimer && pressTimer !== 'fired') clearTimeout(pressTimer); }));
+  document.addEventListener('click', (ev) => { if (pressTimer === 'fired' && ev.target.closest('[data-act="carte"]')) { ev.stopImmediatePropagation(); pressTimer = null; } }, true);
+
+  document.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const f = ev.target, kind = f.dataset.form, id = f.dataset.id, d = Object.fromEntries(new FormData(f));
+    if (kind === 'plan') {
+      const label = (d.label || '').trim();
+      if (label) (S.extras[id] = S.extras[id] || []).push({ id: 'x' + uid(), label });
+    } else if (kind === 'time') {
+      const h = fromInput(d.h);
+      if (h) S.heures[id] = h;
+    } else if (kind === 'itv') {
+      const champs = { nom: (d.nom || '').trim() || '[NOM]', role: (d.role || '').trim(), cat: d.cat, jour: d.jour, ou: (d.ou || '').trim() };
+      if (!id) S.itvExtra.push({ id: 'p' + uid(), ...champs });
+      else if (S.itvExtra.some((i) => i.id === id)) S.itvExtra = S.itvExtra.map((i) => (i.id === id ? { ...i, ...champs } : i));
+      else S.itvEdits[id] = { ...(S.itvEdits[id] || {}), ...champs };
+    } else if (kind === 'carte') {
+      const nom = (d.nom || '').trim();
+      if (nom) S.cartesExtra.push({ id: 'c' + uid(), nom });
+    }
+    edit = null; go();
+  });
+
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'notes') { S.notes[ev.target.dataset.jour] = ev.target.value; save(); }
+  });
+
+  document.addEventListener('change', (ev) => {
+    if (ev.target.id !== 'restore' || !ev.target.files[0]) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        const s = data.sauvegarde || data;
+        if (!s || typeof s.done !== 'object') throw new Error('format');
+        if (!confirm('Remplacer toutes les données de l’appli par cette sauvegarde ?')) return;
+        S = Object.assign(vide(), s); go(); toast('Sauvegarde restaurée');
+      } catch (e) { toast('Ce fichier n’est pas une sauvegarde de l’appli'); }
+    };
+    r.readAsText(ev.target.files[0]);
+  });
+
+  render();
+
+  // ---------- Hors connexion et mises à jour ----------
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) toast('Nouvelle version installée', 'Recharger', () => location.reload());
+    });
+  }
+})();
