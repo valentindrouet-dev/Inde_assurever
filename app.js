@@ -26,6 +26,10 @@
     prepa: {},       // itemId de la checklist départ -> heure ISO
     prepaExtra: [],  // points ajoutés à la checklist départ
     prepaFerme: {},  // sectionId -> true si repliée
+    inv: { depart: {}, retour: {} }, // objetId -> heure ISO, coché au départ / au retour
+    invExtra: [],    // objets ajoutés
+    invEdits: {},    // objetId -> champs modifiés (ou {supprime:true})
+    invMode: 'depart',
     tab: 'jour', jour: 'j1', filtre: 'Tous', techSub: 'place', jourVue: 'liste'
   });
   let S = vide();
@@ -112,12 +116,24 @@
         <div class="progress"><div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} tournés</div>`;
     }
     if (S.tab === 'technique') {
-      const sub = ['prepa', 'infos'].includes(S.techSub) ? S.techSub : 'place';
-      const seg = `<div class="seg" role="group" aria-label="Partie">
+      const sub = ['prepa', 'infos', 'inventaire'].includes(S.techSub) ? S.techSub : 'place';
+      const seg = `<div class="seg seg4" role="group" aria-label="Partie">
         <button type="button" data-act="sub" data-id="place" aria-pressed="${sub === 'place'}">Sur place</button>
         <button type="button" data-act="sub" data-id="prepa" aria-pressed="${sub === 'prepa'}">Prépa départ</button>
+        <button type="button" data-act="sub" data-id="inventaire" aria-pressed="${sub === 'inventaire'}">Inventaire</button>
         <button type="button" data-act="sub" data-id="infos" aria-pressed="${sub === 'infos'}">Infos</button></div>`;
       if (sub === 'infos') return `<div class="meta"><span>Vols, contacts, règles de tournage</span></div><h1>Technique</h1>${seg}`;
+      if (sub === 'inventaire') {
+        const mode = S.invMode === 'retour' ? 'retour' : 'depart';
+        const items = inventaire();
+        const n = items.filter((i) => S.inv[mode][i.id]).length;
+        const pieces = items.reduce((t, i) => t + (+i.qte || 1), 0);
+        return `<div class="meta"><span>${items.length} lignes · ${pieces} pièces</span></div><h1>Technique</h1>${seg}
+          <div class="progress"><div class="seg2" role="group" aria-label="Checklist">
+            <button type="button" data-act="invmode" data-id="depart" aria-pressed="${mode === 'depart'}">Départ</button>
+            <button type="button" data-act="invmode" data-id="retour" aria-pressed="${mode === 'retour'}">Retour</button></div>
+            <div class="bar"><i style="width:${items.length ? Math.round(n / items.length * 100) : 0}%"></i></div>${n} / ${items.length}</div>`;
+      }
       if (S.techSub === 'prepa') {
         const { t, d } = comptePrepa();
         return `<div class="meta"><span>${esc(departTexte())}</span></div><h1>Technique</h1>${seg}
@@ -268,6 +284,50 @@
     return `<p class="sub" style="margin-top:6px">Tout ce qu'il faut faire et vérifier avant le départ. Les sections terminées se replient.</p>${secs}${add}` + versionLine();
   }
 
+  // ---------- Inventaire ----------
+  const inventaire = () => [...P.inventaire, ...S.invExtra.map((i) => ({ ...i, ajoute: true }))]
+    .map((i) => ({ ...i, ...(S.invEdits[i.id] || {}) }))
+    .filter((i) => !i.supprime);
+  const categoriesInv = () => {
+    const extra = [...new Set(inventaire().map((i) => i.cat))].filter((c) => !P.categoriesInventaire.includes(c)).sort((a, b) => a.localeCompare(b, 'fr'));
+    return [...P.categoriesInventaire, ...extra];
+  };
+  function formObjet(i) {
+    const cats = categoriesInv();
+    return `<form class="form" data-form="inv" data-id="${i ? i.id : ''}">
+      <label class="f">Objet<input type="text" name="nom" value="${esc(i ? i.nom : '')}" required autocomplete="off"></label>
+      <div class="row">
+        <label class="f" style="flex:0 0 84px">Quantité<input type="number" name="qte" min="1" max="999" inputmode="numeric" value="${esc(i ? i.qte : 1)}" required></label>
+        <label class="f" style="flex:1">Catégorie<select name="cat">${cats.map((c) => `<option${i && i.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label>
+      </div>
+      <label class="f" data-newcat hidden>Nom de la catégorie<input type="text" name="newcat" autocomplete="off"></label>
+      <div class="row">${i ? `<button type="button" class="cancel" data-act="del-inv" data-id="${i.id}">Supprimer</button>` : ''}<button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">OK</button></div>
+    </form>`;
+  }
+  function vueInventaire() {
+    const mode = S.invMode === 'retour' ? 'retour' : 'depart';
+    const coche = S.inv[mode];
+    const items = inventaire();
+    const secs = categoriesInv().map((c) => {
+      const list = items.filter((i) => i.cat === c);
+      if (!list.length) return '';
+      const n = list.filter((i) => coche[i.id]).length;
+      const rows = list.map((i) => {
+        if (edit && edit.type === 'inv' && edit.id === i.id) return formObjet(i);
+        const on = !!coche[i.id];
+        const autre = mode === 'retour' && !S.inv.depart[i.id] ? '<span class="when wrap">pas coché au départ</span>' : '';
+        return `<div class="plan"><button type="button" class="check" data-act="inv" data-long="inv" data-id="${i.id}" aria-pressed="${on}">
+          <span class="dot">${on ? '✓' : ''}</span><span class="qte">${esc(i.qte)}×</span><span class="lbl">${esc(i.nom)}</span>${on ? `<span class="when">${hhmm(coche[i.id])}</span>` : autre}</button></div>`;
+      }).join('');
+      return `<section class="invcat"><div class="invh"><span>${esc(c)}</span><span class="cnt${n === list.length ? ' done' : ''}">${n}/${list.length}</span></div>${rows}</section>`;
+    }).join('');
+    const add = edit && edit.type === 'inv' && edit.id === '' ? formObjet(null) : `<button type="button" class="ghost" data-act="add-inv">+ Ajouter un objet</button>`;
+    const manque = mode === 'retour' ? items.filter((i) => S.inv.depart[i.id] && !S.inv.retour[i.id]) : [];
+    const alerte = manque.length ? `<div class="warn" style="margin-top:12px">Parti mais pas encore coché au retour : ${manque.map((i) => esc(i.nom)).join(', ')}.</div>` : '';
+    return `<p class="sub" style="margin-top:6px">${mode === 'depart' ? 'Coche chaque objet en faisant le sac.' : 'Coche chaque objet au moment de repartir.'} Appui long sur un objet pour le modifier.</p>${alerte}${secs}${add}
+      <button type="button" class="secondary" data-act="reset-inv">Tout décocher (${mode === 'depart' ? 'départ' : 'retour'})</button>` + versionLine();
+  }
+
   function vueInfos() {
     const I = P.infos;
     const docs = I.documents.map((d) => `<a class="doc" href="${esc(d.fichier)}" target="_blank" rel="noopener">
@@ -286,6 +346,7 @@
   function vueTechnique() {
     if (S.techSub === 'prepa') return vuePrepa();
     if (S.techSub === 'infos') return vueInfos();
+    if (S.techSub === 'inventaire') return vueInventaire();
     const j = jour();
     const cards = cartes().map((c) => {
       const s = S.cartes[c.id] || 0;
@@ -474,6 +535,19 @@
         else S.itvEdits[id] = { ...(S.itvEdits[id] || {}), supprime: true };
         delete S.itvDone[id]; edit = null; return go();
       case 'sub': S.techSub = id; edit = null; save(); render(); $('main').scrollTop = 0; return;
+      case 'invmode': S.invMode = id; edit = null; return go();
+      case 'inv': { const c = S.inv[S.invMode === 'retour' ? 'retour' : 'depart']; if (c[id]) delete c[id]; else c[id] = new Date().toISOString(); return go(); }
+      case 'add-inv': edit = { type: 'inv', id: '' }; return render();
+      case 'del-inv':
+        if (!confirm('Supprimer cet objet de l’inventaire ?')) return;
+        if (S.invExtra.some((i) => i.id === id)) S.invExtra = S.invExtra.filter((i) => i.id !== id);
+        else S.invEdits[id] = { ...(S.invEdits[id] || {}), supprime: true };
+        delete S.inv.depart[id]; delete S.inv.retour[id]; edit = null; return go();
+      case 'reset-inv': {
+        const m = S.invMode === 'retour' ? 'retour' : 'depart';
+        if (!confirm(`Décocher tout l’inventaire ${m === 'depart' ? 'du départ' : 'du retour'} ?`)) return;
+        S.inv[m] = {}; return go();
+      }
       case 'prepa': if (S.prepa[id]) delete S.prepa[id]; else S.prepa[id] = new Date().toISOString(); return go();
       case 'add-prepa': edit = { type: 'prepa' }; return render();
       case 'del-prepa': S.prepaExtra = S.prepaExtra.filter((i) => i.id !== id); delete S.prepa[id]; return go();
@@ -489,6 +563,7 @@
       case 'export-tout': return partager(`inde-voyage-${new Date().toISOString().slice(0, 10)}.json`, {
         ...entete(), jours: P.jours.map((j) => ({ id: j.id, date: j.date, titre: j.titre, ...exportJour(j) })),
         cartes: cartes().map((c) => ({ carte: c.nom, etat: ETATS[S.cartes[c.id] || 0] })),
+        inventaire: inventaire().map((i) => ({ objet: i.nom, quantite: i.qte, categorie: i.cat, depart: !!S.inv.depart[i.id], retour: !!S.inv.retour[i.id] })),
         sauvegarde: S
       });
       case 'copy-jour': {
@@ -507,6 +582,7 @@
     if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) { /* pas de vibreur */ } }
     if (el.dataset.act === 'carte') { S.cartes[el.dataset.id] = 0; go(); toast('Carte remise en caméra'); return; }
     if (el.dataset.long === 'plan') { edit = { type: 'editplan', id: el.dataset.id }; render(); }
+    if (el.dataset.long === 'inv') { edit = { type: 'inv', id: el.dataset.id }; render(); }
   };
   document.addEventListener('pointerdown', (ev) => {
     pressFiredAt = 0; // un nouvel appui annule l'appui long précédent
@@ -548,6 +624,14 @@
         const base = P.jours.flatMap((j) => j.moments).flatMap((m) => m.plans).find((p) => p.id === id);
         if (base && base.label === label) delete S.planEdits[id]; else S.planEdits[id] = label;
       }
+    } else if (kind === 'inv') {
+      const cat = d.cat === '__new' ? (d.newcat || '').trim() || 'Divers' : d.cat;
+      const champs = { nom: (d.nom || '').trim(), qte: Math.max(1, parseInt(d.qte, 10) || 1), cat };
+      if (champs.nom) {
+        if (!id) S.invExtra.push({ id: 'o' + uid(), ...champs });
+        else if (S.invExtra.some((i) => i.id === id)) S.invExtra = S.invExtra.map((i) => (i.id === id ? { ...i, ...champs } : i));
+        else S.invEdits[id] = { ...(S.invEdits[id] || {}), ...champs };
+      }
     } else if (kind === 'prepa') {
       const label = (d.label || '').trim();
       if (label) { S.prepaExtra.push({ id: 'u' + uid(), label }); S.prepaFerme.perso = false; }
@@ -572,6 +656,12 @@
   });
 
   document.addEventListener('change', (ev) => {
+    if (ev.target.name === 'cat' && ev.target.closest('form[data-form=inv]')) {
+      const box = ev.target.closest('form').querySelector('[data-newcat]');
+      box.hidden = ev.target.value !== '__new';
+      if (!box.hidden) box.querySelector('input').focus();
+      return;
+    }
     if (ev.target.id !== 'restore' || !ev.target.files[0]) return;
     const r = new FileReader();
     r.onload = () => {

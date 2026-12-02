@@ -241,6 +241,23 @@ window.PROGRAMME = {
       { id: 'veille4', label: 'Sac caméra en cabine, sous la limite de poids' },
       { id: 'veille5', label: 'Export « Tout le voyage » fait une fois depuis l’appli (test de sauvegarde)' } ] }
   ],
+  // Technique › Inventaire : matériel emporté, coché au départ et au retour.
+  // Les objets ajoutés sur le téléphone sont gardés à part dans l'appli.
+  categoriesInventaire: ['Caméras', 'Alimentation', 'Stockage', 'Lumière', 'Son', 'Informatique', 'Sacs', 'Perso'],
+  inventaire: [
+    { id: 'inv-iphone', nom: 'iPhone 17 Pro', qte: 1, cat: 'Caméras' },
+    { id: 'inv-a7s', nom: 'Sony Alpha 7S III', qte: 2, cat: 'Caméras' },
+    { id: 'inv-batt-a7s', nom: 'Batteries A7S III', qte: 9, cat: 'Alimentation' },
+    { id: 'inv-batt-ext', nom: 'Batterie externe', qte: 1, cat: 'Alimentation' },
+    { id: 'inv-sd', nom: 'Cartes SD Tough 256 Go', qte: 3, cat: 'Stockage' },
+    { id: 'inv-derusher', nom: 'Derusher', qte: 3, cat: 'Stockage' },
+    { id: 'inv-minette', nom: 'Minette LED', qte: 2, cat: 'Lumière' },
+    { id: 'inv-minette-var', nom: 'Minette LED Var', qte: 1, cat: 'Lumière' },
+    { id: 'inv-djimic', nom: 'DJI Mic Pro', qte: 1, cat: 'Son' },
+    { id: 'inv-macbook', nom: 'MacBook Pro', qte: 1, cat: 'Informatique' },
+    { id: 'inv-sac-a7s', nom: 'Sac Alpha 7S III', qte: 1, cat: 'Sacs' },
+    { id: 'inv-switch', nom: 'Switch', qte: 1, cat: 'Perso' }
+  ],
   // Technique › Infos
   infos: {
     documents: [
