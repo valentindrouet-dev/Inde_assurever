@@ -187,3 +187,8 @@ input[type=number]{width:100%;min-height:44px;padding:8px 10px;border-radius:6px
 .tcol{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .cams{display:flex;flex-direction:column;gap:4px}
 .cams img{display:block;width:60px;height:20px}
+.camchoix{display:flex;gap:8px;margin-top:6px}
+.camchoix button{min-height:44px;padding:0 6px;border:1.5px dashed var(--line);border-radius:8px;background:transparent;display:flex;align-items:center}
+.camchoix button img{display:block;width:60px;height:20px;opacity:.35;filter:grayscale(1)}
+.camchoix button[aria-pressed="true"]{border:1.5px solid var(--red);background:var(--card)}
+.camchoix button[aria-pressed="true"] img{opacity:1;filter:none}

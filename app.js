@@ -17,6 +17,7 @@
     heures: {},      // momentId -> "HHhMM" horaire décalé
     notes: {},       // jourId -> texte
     itvDone: {},     // interviewId -> heure ISO
+    itvCam: {},      // interviewId -> ['A7S', 'iPhone'] caméras utilisées
     itvEdits: {},    // interviewId -> champs modifiés (ou {supprime:true})
     itvExtra: [],    // interviews ajoutées
     cartes: {},      // carteId -> index d'état
@@ -258,6 +259,7 @@
           <div class="pname"><span>${esc(i.nom)}</span><span class="tag">${esc(i.cat)}</span></div>
           <div class="prole">${esc(i.role || '')}</div>
           <div class="pwhere">${esc(i.ou || '')}${j ? ' · ' + j.court + ' ' + esc(j.label) : ''}${on ? ' · faite à ' + hhmm(S.itvDone[i.id]) : ''}</div>
+          <div class="camchoix" role="group" aria-label="Caméra utilisée">${Object.keys(CAMS).map((c) => { const sel = (S.itvCam[i.id] || []).includes(c); return `<button type="button" data-act="itvcam" data-id="${i.id}" data-cam="${c}" aria-pressed="${sel}" aria-label="${CAMS[c].alt}"><img src="${CAMS[c].img}" alt="" width="60" height="20"></button>`; }).join('')}</div>
           <button type="button" class="link" data-act="edit-itv" data-id="${i.id}">Modifier</button>
         </div></div>`;
     }).join('') || '<p class="hint">Personne dans ce profil.</p>';
@@ -456,7 +458,7 @@
         heure: heureDe(m), heure_prevue: m.heure, titre: m.titre, chapitre: m.chapitre || '', lumiere: m.lum || '', cameras: (m.cam || '').split(' ').filter(Boolean),
         plans: plansDe(m).map((p) => ({ plan: p.label, fait: !!S.done[p.id], coche_a: S.done[p.id] || null, ajoute_sur_place: !!p.ajoute }))
       })),
-      interviews: b.itvJour.map((i) => ({ nom: i.nom, profil: i.cat, fonction: i.role, ou: i.ou, faite: !!S.itvDone[i.id], faite_a: S.itvDone[i.id] || null })),
+      interviews: b.itvJour.map((i) => ({ nom: i.nom, profil: i.cat, fonction: i.role, ou: i.ou, faite: !!S.itvDone[i.id], faite_a: S.itvDone[i.id] || null, cameras: S.itvCam[i.id] || [] })),
       copies: Object.fromEntries(copiesDe(j.id).map((c) => [c.cam, { [P.ssd[0]]: c.v[0], [P.ssd[1]]: c.v[1] }])),
       notes: S.notes[j.id] || ''
     };
@@ -527,6 +529,11 @@
       }
       case 'reset-plan': delete S.planEdits[id]; edit = null; return go();
       case 'cancel': edit = null; return render();
+      case 'itvcam': {
+        const cam = el.dataset.cam, l = S.itvCam[id] || [];
+        S.itvCam[id] = l.includes(cam) ? l.filter((c) => c !== cam) : [...l, cam];
+        return go();
+      }
       case 'itv': if (S.itvDone[id]) delete S.itvDone[id]; else S.itvDone[id] = new Date().toISOString(); return go();
       case 'edit-itv': edit = { type: 'itv', id }; return render();
       case 'add-itv': edit = { type: 'itv', id: '' }; return render();
