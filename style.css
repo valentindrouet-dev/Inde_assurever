@@ -60,6 +60,17 @@ textarea{min-height:96px;resize:vertical;line-height:1.4}
 .form .cancel{flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;background:transparent}
 label.f{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:10px;border-radius:10px;background:#D9C59C}
+.seg button{min-height:40px;border:0;border-radius:7px;background:transparent;font-size:14px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(43,29,16,.2)}
+.sec{border-bottom:1px dashed var(--line);padding:4px 0 10px}
+.sec summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;cursor:pointer;font:400 20px/1.15 "IM Fell English SC",Georgia,serif}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0}
+.sec[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.sec summary span:first-child{flex:1}
+.cnt{font:600 13px "Instrument Sans",sans-serif;color:var(--mute);white-space:nowrap}
+.cnt.done{color:var(--green)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
 .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#F4E3BE}

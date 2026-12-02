@@ -22,7 +22,10 @@
     cartes: {},      // carteId -> index d'état
     cartesExtra: [], // cartes ajoutées
     copies: {},      // jourId -> { camera: [ssd1, ssd2] }
-    tab: 'jour', jour: 'j1', filtre: 'Tous'
+    prepa: {},       // itemId de la checklist départ -> heure ISO
+    prepaExtra: [],  // points ajoutés à la checklist départ
+    prepaFerme: {},  // sectionId -> true si repliée
+    tab: 'jour', jour: 'j1', filtre: 'Tous', techSub: 'place'
   });
   let S = vide();
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* stockage vide */ }
@@ -56,6 +59,16 @@
     const c = S.copies[jid] || {};
     return P.cameras.map((cam) => ({ cam, v: c[cam] || [false, false] }));
   };
+  const sectionsPrepa = () => [...P.prepa, { id: 'perso', titre: 'Mes ajouts', items: S.prepaExtra.map((i) => ({ ...i, ajoute: true })) }];
+  const comptePrepa = () => { let t = 0, d = 0; sectionsPrepa().forEach((s) => s.items.forEach((i) => { t++; if (S.prepa[i.id]) d++; })); return { t, d }; };
+  const departTexte = () => {
+    const paris = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    const n = Math.round((Date.parse('2026-12-05') - Date.parse(paris)) / 86400000);
+    if (n > 1) return `Départ samedi 5 déc. · dans ${n} jours`;
+    if (n === 1) return 'Départ demain, samedi 5 déc.';
+    if (n === 0) return 'Départ ce soir';
+    return 'Départ passé : bon tournage';
+  };
   const versionLine = () => `<p class="version">Version ${esc(VERSION)}${BUILD ? ' · ' + esc(BUILD) : ''}</p>`;
 
   function toast(msg, actionLabel, action) {
@@ -85,8 +98,18 @@
       return `<div class="meta"><span>${n} faite${n > 1 ? 's' : ''} sur ${all.length}</span></div><h1>Interviews</h1>
         <div class="chips">${['Tous', ...CATS].map((c) => `<button type="button" data-act="filtre" data-id="${c}" aria-pressed="${S.filtre === c}">${c}</button>`).join('')}</div>`;
     }
-    const titre = S.tab === 'technique' ? 'Technique' : 'Bilan du jour';
-    return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span></div><h1>${titre}</h1>${dayPills()}`;
+    if (S.tab === 'technique') {
+      const seg = `<div class="seg" role="group" aria-label="Partie">
+        <button type="button" data-act="sub" data-id="place" aria-pressed="${S.techSub !== 'prepa'}">Sur place</button>
+        <button type="button" data-act="sub" data-id="prepa" aria-pressed="${S.techSub === 'prepa'}">Prépa départ</button></div>`;
+      if (S.techSub === 'prepa') {
+        const { t, d } = comptePrepa();
+        return `<div class="meta"><span>${esc(departTexte())}</span></div><h1>Technique</h1>${seg}
+          <div class="progress"><div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} faits</div>`;
+      }
+      return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span></div><h1>Technique</h1>${seg}${dayPills()}`;
+    }
+    return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span></div><h1>Bilan du jour</h1>${dayPills()}`;
   }
 
   // ---------- Vue Jour ----------
@@ -159,7 +182,29 @@
   }
 
   // ---------- Vue Technique ----------
+  function vuePrepa() {
+    const secs = sectionsPrepa().map((s) => {
+      const n = s.items.filter((i) => S.prepa[i.id]).length;
+      if (s.id === 'perso' && !s.items.length && !(edit && edit.type === 'prepa')) return '';
+      const ouvert = S.prepaFerme[s.id] === undefined ? n < s.items.length : !S.prepaFerme[s.id];
+      const items = s.items.map((i) => {
+        const on = !!S.prepa[i.id];
+        return `<div class="plan"><button type="button" class="check" data-act="prepa" data-id="${i.id}" aria-pressed="${on}">
+          <span class="dot">${on ? '✓' : ''}</span><span class="lbl">${esc(i.label)}</span></button>
+          ${i.ajoute ? `<button type="button" class="del" data-act="del-prepa" data-id="${i.id}" aria-label="Supprimer ce point">×</button>` : ''}</div>`;
+      }).join('');
+      return `<details class="sec" data-sec="${s.id}"${ouvert ? ' open' : ''}>
+        <summary><span>${esc(s.titre)}</span><span class="cnt${n === s.items.length && n ? ' done' : ''}">${n}/${s.items.length}</span></summary>${items}</details>`;
+    }).join('');
+    const add = edit && edit.type === 'prepa' ? `
+      <form class="form" data-form="prepa"><input type="text" name="label" placeholder="Point à ajouter" required autocomplete="off">
+      <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div></form>`
+      : `<button type="button" class="ghost" data-act="add-prepa">+ Ajouter un point</button>`;
+    return `<p class="sub" style="margin-top:6px">Tout ce qu'il faut faire et vérifier avant le départ. Les sections terminées se replient.</p>${secs}${add}` + versionLine();
+  }
+
   function vueTechnique() {
+    if (S.techSub === 'prepa') return vuePrepa();
     const j = jour();
     const cards = cartes().map((c) => {
       const s = S.cartes[c.id] || 0;
@@ -297,6 +342,10 @@
         if (S.itvExtra.some((i) => i.id === id)) S.itvExtra = S.itvExtra.filter((i) => i.id !== id);
         else S.itvEdits[id] = { ...(S.itvEdits[id] || {}), supprime: true };
         delete S.itvDone[id]; edit = null; return go();
+      case 'sub': S.techSub = id; edit = null; save(); render(); $('main').scrollTop = 0; return;
+      case 'prepa': if (S.prepa[id]) delete S.prepa[id]; else S.prepa[id] = new Date().toISOString(); return go();
+      case 'add-prepa': edit = { type: 'prepa' }; return render();
+      case 'del-prepa': S.prepaExtra = S.prepaExtra.filter((i) => i.id !== id); delete S.prepa[id]; return go();
       case 'carte': S.cartes[id] = ((S.cartes[id] || 0) + 1) % ETATS.length; return go();
       case 'add-carte': edit = { type: 'carte' }; return render();
       case 'copie': {
@@ -344,11 +393,23 @@
       if (!id) S.itvExtra.push({ id: 'p' + uid(), ...champs });
       else if (S.itvExtra.some((i) => i.id === id)) S.itvExtra = S.itvExtra.map((i) => (i.id === id ? { ...i, ...champs } : i));
       else S.itvEdits[id] = { ...(S.itvEdits[id] || {}), ...champs };
+    } else if (kind === 'prepa') {
+      const label = (d.label || '').trim();
+      if (label) { S.prepaExtra.push({ id: 'u' + uid(), label }); S.prepaFerme.perso = false; }
     } else if (kind === 'carte') {
       const nom = (d.nom || '').trim();
       if (nom) S.cartesExtra.push({ id: 'c' + uid(), nom });
     }
     edit = null; go();
+  });
+
+  // Sections de la checklist départ : on retient celles repliées à la main
+  document.addEventListener('click', (ev) => {
+    const sum = ev.target.closest('details.sec > summary');
+    if (!sum) return;
+    const d = sum.parentElement;
+    S.prepaFerme[d.dataset.sec] = d.open; // le clic va inverser l'état
+    save();
   });
 
   document.addEventListener('input', (ev) => {
