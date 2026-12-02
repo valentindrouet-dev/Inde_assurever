@@ -129,12 +129,14 @@ window.PROGRAMME = {
   // Checklist avant départ (onglet Technique › Prépa départ). Départ le samedi 5 déc. au soir.
   prepa: [
     { id: 'reg', titre: 'Réglages à décider d’abord', items: [
-      { id: 'reg1', label: 'Cadence du projet : 25 i/s partout, ralentis en 50 i/s' },
+      { id: 'reg1', label: 'Cadence : 50 i/s partout (A7S III et iPhone), ralentis en 100 i/s' },
       { id: 'reg2', label: 'A7S III : XAVC S 4K 25p 10 bits 4:2:2 (ou XAVC S-I si cartes et disques suivent)' },
       { id: 'reg3', label: 'A7S III : S-Log3 / S-Gamut3.Cine, ISO de base 640 ou 12 800' },
-      { id: 'reg4', label: 'iPhone : Blackmagic Camera, Apple Log, 25 i/s, obturateur 180°' },
+      { id: 'reg4', label: 'iPhone : Blackmagic Camera, Apple Log, 50 i/s, obturateur 180°' },
       { id: 'reg5', label: 'iPhone : HEVC Log en interne, ProRes Log seulement sur SSD externe' },
-      { id: 'reg6', label: 'Heure : toutes les caméras passées à l’heure indienne à l’atterrissage, en même temps' } ] },
+      { id: 'reg6', label: 'Heure : toutes les caméras passées à l’heure indienne à l’atterrissage, en même temps' },
+      { id: 'reg7', label: 'A7S III en mode PAL (Sélecteur NTSC/PAL) sur les deux boîtiers, cartes reformatées' },
+      { id: 'reg8', label: 'Obturateur 1/100 s en 50 i/s ; à 100 i/s, garder 1/100 s sous lumière artificielle' } ] },
     { id: 'orga', titre: 'Assurever et SITA', items: [
       { id: 'orga8', label: 'Visa : noms et prénoms identiques au passeport et au billet' },
       { id: 'orga9', label: 'Copie du visa envoyée à Assurever par mail' },
@@ -159,7 +161,7 @@ window.PROGRAMME = {
       { id: 'sony9', label: 'Autofocus : suivi des visages et des yeux, personne qui marche' },
       { id: 'sony10', label: 'Stabilisation : comparer « Standard » et « Active »' },
       { id: 'sony11', label: 'Téléobjectif safari : zoom max à main levée, point sur un sujet lointain' },
-      { id: 'sony12', label: 'Ralenti 50 i/s (et 100 i/s si besoin) vérifié dans DaVinci' },
+      { id: 'sony12', label: 'Ralenti 100 i/s vérifié dans DaVinci' },
       { id: 'sony13', label: 'Cartes formatées dans le boîtier, 5 min au débit max sans coupure' },
       { id: 'sony14', label: 'Poids d’une minute de rush mesuré, espace disque du voyage calculé' },
       { id: 'sony15', label: 'Batteries NP-FZ100 chargées, numérotées, recharge USB-C testée' },
@@ -190,10 +192,10 @@ window.PROGRAMME = {
       { id: 'mac7', label: 'Chargeurs marqués 100-240 V vérifiés' } ] },
     { id: 'dav', titre: 'DaVinci Resolve', items: [
       { id: 'dav1', label: 'Licence qui fonctionne hors connexion' },
-      { id: 'dav2', label: 'Projet test 4K UHD à 25 i/s, gestion des couleurs activée' },
+      { id: 'dav2', label: 'Projet test 4K UHD à 50 i/s, gestion des couleurs activée' },
       { id: 'dav3', label: 'Rushs S-Log3 et Apple Log importés, conversion vérifiée par caméra' },
       { id: 'dav4', label: 'Lecture fluide en 4K 10 bits, sinon proxys ou médias optimisés' },
-      { id: 'dav5', label: 'Plan 50 i/s ralenti dans une timeline à 25 i/s' },
+      { id: 'dav5', label: 'Plan 100 i/s ralenti dans une timeline à 50 i/s' },
       { id: 'dav6', label: 'Synchro du son par timecode et par forme d’onde' },
       { id: 'dav7', label: 'Import des métadonnées CSV sur 10 rushs, puis Smart Bin' },
       { id: 'dav8', label: 'MOV avec fond transparent importé, transparence vérifiée' },
