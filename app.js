@@ -174,11 +174,11 @@
       const top = Math.max(y(deb) + 1, basPrec + 2); // un bloc très court ne chevauche pas le suivant
       const haut = Math.max(26, y(fin) - top - 2);
       basPrec = top + haut;
-      const court = haut < 52;
-      return `<button type="button" class="ag-b ${lumClass(m.lum)}${court ? ' court' : ''}" style="top:${top}px;height:${haut}px" data-act="goto" data-id="${m.id}">
+      const court = haut < 46;
+      return `<a href="#m-${m.id}" role="button" class="ag-b ${lumClass(m.lum)}${court ? ' court' : ''}" style="top:${top}px;height:${haut}px" data-act="goto" data-id="${m.id}">
         <span class="ag-t">${esc(m.titre)}</span>
         <span class="ag-s">${fmt(deb)} – ${fmt(fin)}${pl.length ? ` · ${n}/${pl.length} plans` : ''}${m.lum ? ` · ${esc(m.lum)}` : ''}</span>
-        ${!court && m.alerte ? `<span class="ag-a">${esc(m.alerte)}</span>` : ''}</button>`;
+        ${haut >= 110 && m.alerte ? `<span class="ag-a">${esc(m.alerte)}</span>` : ''}</a>`;
     }).join('');
     const maintenant = jourAuj && jourAuj.id === j.id ? minutesInde() : null;
     const ligneNow = maintenant !== null && maintenant >= h0 * 60 && maintenant <= h1 * 60 ? `<div class="ag-now" style="top:${y(maintenant)}px" aria-label="Maintenant"></div>` : '';
@@ -520,6 +520,7 @@
       case 'reset-time': delete S.heures[id]; edit = null; return go();
       case 'vue': S.jourVue = id; edit = null; save(); render(); $('main').scrollTop = 0; return;
       case 'goto': {
+        ev.preventDefault();
         S.jourVue = 'liste'; save(); render();
         const el = document.getElementById('m-' + id);
         if (el) $('main').scrollTop = el.offsetTop - $('main').offsetTop - 8;
