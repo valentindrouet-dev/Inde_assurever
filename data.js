@@ -7,11 +7,12 @@ window.PROGRAMME = {
   cameras: ['A7S-A', 'A7S-B', 'iPhone'],
   ssd: ['SSD Rushs', 'SSD Sécurité'],
   cartes: [
-    { id: 'A1', nom: 'A7S-A · carte 1' },
-    { id: 'A2', nom: 'A7S-A · carte 2' },
-    { id: 'B1', nom: 'A7S-B · carte 1' },
-    { id: 'B2', nom: 'A7S-B · carte 2' },
-    { id: 'I', nom: 'iPhone · mémoire' }
+    { id: 'SD1', nom: 'SD 256 Go · n°1 (A7S III)' },
+    { id: 'SD2', nom: 'SD 256 Go · n°2 (A7S III)' },
+    { id: 'SD3', nom: 'SD 256 Go · n°3 (A7S III)' },
+    { id: 'PSSD1', nom: 'Phone SSD 1 To · n°1 (iPhone)' },
+    { id: 'PSSD2', nom: 'Phone SSD 1 To · n°2 (iPhone)' },
+    { id: 'SSD2TO', nom: 'SSD 2 To (iPhone)' }
   ],
   jours: [
     {
@@ -316,9 +317,11 @@ window.PROGRAMME = {
   inventaire: [
     { id: 'inv-iphone', nom: 'iPhone 17 Pro', qte: 1, cat: 'Caméras' },
     { id: 'inv-a7s', nom: 'Sony Alpha 7S III', qte: 2, cat: 'Caméras' },
-    { id: 'inv-batt-a7s', nom: 'Batteries A7S III', qte: 9, cat: 'Alimentation' },
+    { id: 'inv-batt-a7s', nom: 'Batteries Sony A7S III', qte: 9, cat: 'Alimentation' },
     { id: 'inv-batt-ext', nom: 'Batterie externe', qte: 1, cat: 'Alimentation' },
     { id: 'inv-sd', nom: 'Cartes SD Tough 256 Go', qte: 3, cat: 'Stockage' },
+    { id: 'inv-phone-ssd', nom: 'Phone SSD 1 To (iPhone)', qte: 2, cat: 'Stockage' },
+    { id: 'inv-ssd-2to', nom: 'SSD 2 To (iPhone)', qte: 1, cat: 'Stockage' },
     { id: 'inv-derusher', nom: 'Derusher', qte: 3, cat: 'Stockage' },
     { id: 'inv-minette', nom: 'Minette LED', qte: 2, cat: 'Lumière' },
     { id: 'inv-minette-var', nom: 'Minette LED Var', qte: 1, cat: 'Lumière' },
