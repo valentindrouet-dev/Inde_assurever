@@ -4,6 +4,7 @@ const CACHE = 'inde-__VERSION__';
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'data.js', 'version.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'icons/cam-a7s3.png', 'icons/cam-iphone.png',
   'fonts/im-fell-english-sc-latin-400-normal.woff2',
   'fonts/im-fell-english-latin-400-normal.woff2',
   'fonts/im-fell-english-latin-400-italic.woff2',

@@ -29,7 +29,7 @@ h2:first-child{margin-top:4px}
 .bar i{display:block;height:100%;background:var(--red)}
 
 .main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 20px 24px}
-.moment{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 10px;margin:8px -10px 0;border-radius:10px;background:var(--lum-bg,transparent)}
+.moment{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;padding:12px 10px;margin:8px -10px 0;border-radius:10px;background:var(--lum-bg,transparent)}
 .lum-ext-jour{--lum-bg:#F5E4A8;--lum-ink:#7A5200;--lum-tag:#E9C764}
 .lum-int-jour{--lum-bg:#F1D9C0;--lum-ink:#7A3F12;--lum-tag:#DDB38A}
 .lum-ext-nuit{--lum-bg:#D3DAE4;--lum-ink:#233B66;--lum-tag:#A9B7CC}
@@ -184,3 +184,6 @@ label.f{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:
 .check .qte{flex:none;min-width:30px;font:400 18px/1 "IM Fell English",Georgia,serif;color:var(--red)}
 input[type=number]{width:100%;min-height:44px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#FFFBF2;font-size:16px}
 .check .when.wrap{white-space:normal;text-align:right;max-width:6.5em;line-height:1.2}
+.tcol{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cams{display:flex;flex-direction:column;gap:4px}
+.cams img{display:block;width:60px;height:20px}

@@ -54,6 +54,9 @@
   const jour = () => P.jours.find((j) => j.id === S.jour);
   const plansDe = (m) => [...m.plans, ...(S.extras[m.id] || []).map((p) => ({ ...p, ajoute: true }))]
     .map((p) => (S.planEdits[p.id] !== undefined ? { ...p, label: S.planEdits[p.id] } : p));
+  // Caméra autorisée selon les règles SITA : 'A7S', 'iPhone' (rig) ou les deux
+  const CAMS = { A7S: { img: 'icons/cam-a7s3.png', alt: 'Sony Alpha 7S III' }, iPhone: { img: 'icons/cam-iphone.png', alt: 'iPhone' } };
+  const camsDe = (m) => (m.cam ? `<div class="cams">${m.cam.split(' ').filter((c) => CAMS[c]).map((c) => `<img src="${CAMS[c].img}" alt="${CAMS[c].alt}" width="60" height="20">`).join('')}</div>` : '');
   const lumClass = (l) => 'lum-' + (l || '').toLowerCase().replace(/\s+/g, '-');
   const heureDe = (m) => S.heures[m.id] || m.heure;
   const momentsDe = (j) => [...j.moments].sort((a, b) => minutes(heureDe(a)) - minutes(heureDe(b)));
@@ -217,7 +220,8 @@
           <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div>
         </form>` : `<button type="button" class="ghost small" style="margin-top:8px" data-act="add-plan" data-id="${m.id}">+ plan</button>`;
       const lum = m.lum || '';
-      return `<section class="moment ${lumClass(lum)}" id="m-${m.id}">${timeCell}<div>
+      const camsHtml = camsDe(m);
+      return `<section class="moment ${lumClass(lum)}" id="m-${m.id}"><div class="tcol">${timeCell}${camsHtml}</div><div>
           <div class="mt">${esc(m.titre)}</div><div class="ms">${esc(m.sous || '')}</div>
           <div class="tags">${lum ? `<span class="lumtag">${esc(lum)}</span>` : ''}${m.chapitre ? `<span class="chap">${esc(m.chapitre)}</span>` : ''}</div>
           ${timeForm}
@@ -449,7 +453,7 @@
     const b = bilanData(j);
     return {
       moments: momentsDe(j).map((m) => ({
-        heure: heureDe(m), heure_prevue: m.heure, titre: m.titre, chapitre: m.chapitre || '', lumiere: m.lum || '',
+        heure: heureDe(m), heure_prevue: m.heure, titre: m.titre, chapitre: m.chapitre || '', lumiere: m.lum || '', cameras: (m.cam || '').split(' ').filter(Boolean),
         plans: plansDe(m).map((p) => ({ plan: p.label, fait: !!S.done[p.id], coche_a: S.done[p.id] || null, ajoute_sur_place: !!p.ajoute }))
       })),
       interviews: b.itvJour.map((i) => ({ nom: i.nom, profil: i.cat, fonction: i.role, ou: i.ou, faite: !!S.itvDone[i.id], faite_a: S.itvDone[i.id] || null })),
