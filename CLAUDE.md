@@ -9,6 +9,9 @@ Petite appli web installable sur iPhone (PWA), hors connexion, pour le tournage 
 - `style.css` : style « carnet d'aventure » (parchemin, rouge #B0141D, IM Fell English SC + Instrument Sans, polices hébergées dans `fonts/`).
 - `sw.js` : service worker, cache de tous les fichiers pour le hors connexion.
 - `version.js` : numéro de version affiché en bas de chaque écran.
+- `docs/` : PDF consultables hors connexion (Technique › Infos).
+
+Onglets : Jour (moments colorés selon la lumière INT/EXT JOUR/NUIT, appui long sur un plan pour modifier son texte), Interviews, Montage (l'ours, défini dans `data.montage`, relié aux moments par `chapitre`), Technique (Sur place, Prépa départ, Infos), Bilan.
 
 ## Version
 

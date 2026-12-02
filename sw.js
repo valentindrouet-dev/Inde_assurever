@@ -8,7 +8,8 @@ const FILES = [
   'fonts/im-fell-english-latin-400-normal.woff2',
   'fonts/im-fell-english-latin-400-italic.woff2',
   'fonts/instrument-sans-latin-400-normal.woff2',
-  'fonts/instrument-sans-latin-600-normal.woff2'
+  'fonts/instrument-sans-latin-600-normal.woff2',
+  'docs/carnet-voyage-trophee-2026.pdf'
 ];
 
 self.addEventListener('install', (e) => {

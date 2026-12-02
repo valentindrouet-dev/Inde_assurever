@@ -22,6 +22,7 @@
     cartes: {},      // carteId -> index d'état
     cartesExtra: [], // cartes ajoutées
     copies: {},      // jourId -> { camera: [ssd1, ssd2] }
+    planEdits: {},   // planId -> texte modifié (appui long)
     prepa: {},       // itemId de la checklist départ -> heure ISO
     prepaExtra: [],  // points ajoutés à la checklist départ
     prepaFerme: {},  // sectionId -> true si repliée
@@ -47,7 +48,9 @@
   const fromInput = (v) => { const m = /^(\d{2}):(\d{2})$/.exec(v || ''); return m ? m[1] + 'h' + m[2] : null; };
   const hhmm = (iso) => { try { return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(':', 'h'); } catch (e) { return ''; } };
   const jour = () => P.jours.find((j) => j.id === S.jour);
-  const plansDe = (m) => [...m.plans, ...(S.extras[m.id] || []).map((p) => ({ ...p, ajoute: true }))];
+  const plansDe = (m) => [...m.plans, ...(S.extras[m.id] || []).map((p) => ({ ...p, ajoute: true }))]
+    .map((p) => (S.planEdits[p.id] !== undefined ? { ...p, label: S.planEdits[p.id] } : p));
+  const lumClass = (l) => 'lum-' + (l || '').toLowerCase().replace(/\s+/g, '-');
   const heureDe = (m) => S.heures[m.id] || m.heure;
   const momentsDe = (j) => [...j.moments].sort((a, b) => minutes(heureDe(a)) - minutes(heureDe(b)));
   const compte = (j) => { let t = 0, d = 0; j.moments.forEach((m) => plansDe(m).forEach((p) => { t++; if (S.done[p.id]) d++; })); return { t, d }; };
@@ -98,10 +101,19 @@
       return `<div class="meta"><span>${n} faite${n > 1 ? 's' : ''} sur ${all.length}</span></div><h1>Interviews</h1>
         <div class="chips">${['Tous', ...CATS].map((c) => `<button type="button" data-act="filtre" data-id="${c}" aria-pressed="${S.filtre === c}">${c}</button>`).join('')}</div>`;
     }
+    if (S.tab === 'montage') {
+      const { blocs, duree } = montageData();
+      const t = blocs.reduce((n, b) => n + b.total, 0), d = blocs.reduce((n, b) => n + b.faits, 0);
+      return `<div class="meta"><span>Ours · ${fmtTc(duree)} prévues · ${blocs.length} blocs</span></div><h1>Montage</h1>
+        <div class="progress"><div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} tournés</div>`;
+    }
     if (S.tab === 'technique') {
+      const sub = ['prepa', 'infos'].includes(S.techSub) ? S.techSub : 'place';
       const seg = `<div class="seg" role="group" aria-label="Partie">
-        <button type="button" data-act="sub" data-id="place" aria-pressed="${S.techSub !== 'prepa'}">Sur place</button>
-        <button type="button" data-act="sub" data-id="prepa" aria-pressed="${S.techSub === 'prepa'}">Prépa départ</button></div>`;
+        <button type="button" data-act="sub" data-id="place" aria-pressed="${sub === 'place'}">Sur place</button>
+        <button type="button" data-act="sub" data-id="prepa" aria-pressed="${sub === 'prepa'}">Prépa départ</button>
+        <button type="button" data-act="sub" data-id="infos" aria-pressed="${sub === 'infos'}">Infos</button></div>`;
+      if (sub === 'infos') return `<div class="meta"><span>Vols, contacts, règles de tournage</span></div><h1>Technique</h1>${seg}`;
       if (S.techSub === 'prepa') {
         const { t, d } = comptePrepa();
         return `<div class="meta"><span>${esc(departTexte())}</span></div><h1>Technique</h1>${seg}
@@ -128,7 +140,13 @@
         </form>` : '';
       const plans = plansDe(m).map((p) => {
         const on = !!S.done[p.id];
-        return `<div class="plan"><button type="button" class="check" data-act="plan" data-id="${p.id}" aria-pressed="${on}">
+        if (edit && edit.type === 'editplan' && edit.id === p.id) {
+          const modifie = !p.ajoute && S.planEdits[p.id] !== undefined;
+          return `<form class="form" data-form="editplan" data-id="${p.id}" data-m="${m.id}">
+            <label class="f">Texte du plan<input type="text" name="label" value="${esc(p.label)}" required autocomplete="off"></label>
+            <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button>${modifie ? `<button type="button" class="cancel" data-act="reset-plan" data-id="${p.id}">Texte d'origine</button>` : ''}<button class="ok">OK</button></div></form>`;
+        }
+        return `<div class="plan"><button type="button" class="check" data-act="plan" data-long="plan" data-id="${p.id}" aria-pressed="${on}">
             <span class="dot">${on ? '✓' : ''}</span><span class="lbl">${esc(p.label)}</span>${on ? `<span class="when">${hhmm(S.done[p.id])}</span>` : ''}</button>
             ${p.ajoute ? `<button type="button" class="del" data-act="del-plan" data-m="${m.id}" data-id="${p.id}" aria-label="Supprimer ce plan">×</button>` : ''}</div>`;
       }).join('');
@@ -137,9 +155,10 @@
           <input type="text" name="label" placeholder="Plan ou note à ajouter" required autocomplete="off">
           <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div>
         </form>` : `<button type="button" class="ghost small" style="margin-top:8px" data-act="add-plan" data-id="${m.id}">+ plan</button>`;
-      return `<section class="moment">${timeCell}<div>
+      const lum = m.lum || '';
+      return `<section class="moment ${lumClass(lum)}">${timeCell}<div>
           <div class="mt">${esc(m.titre)}</div><div class="ms">${esc(m.sous || '')}</div>
-          ${m.chapitre ? `<span class="chap">${esc(m.chapitre)}</span>` : ''}
+          <div class="tags">${lum ? `<span class="lumtag">${esc(lum)}</span>` : ''}${m.chapitre ? `<span class="chap">${esc(m.chapitre)}</span>` : ''}</div>
           ${timeForm}
           ${m.alerte ? `<div class="alert">${esc(m.alerte)}</div>` : ''}
           ${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}
@@ -203,8 +222,24 @@
     return `<p class="sub" style="margin-top:6px">Tout ce qu'il faut faire et vérifier avant le départ. Les sections terminées se replient.</p>${secs}${add}` + versionLine();
   }
 
+  function vueInfos() {
+    const I = P.infos;
+    const docs = I.documents.map((d) => `<a class="doc" href="${esc(d.fichier)}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>
+      <span><b>${esc(d.titre)}</b><small>${esc(d.detail)}</small></span></a>`).join('');
+    const vols = I.vols.map((v) => `<div class="item"><div class="s">${esc(v.sens)}</div><div class="t">${esc(v.vol)} · ${esc(v.trajet)}</div></div>`).join('');
+    const contacts = I.contacts.map((c) => `<div class="item"><div class="t">${esc(c.titre)}</div>${c.lignes.map((l) => `<div class="s">${esc(l)}</div>`).join('')}</div>`).join('');
+    const liste = (arr) => `<ul class="rules">${arr.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`;
+    return `<h2>Documents</h2>${docs}
+      <h2>Vols</h2>${vols}<p class="sub">${esc(I.volsNote)}</p>
+      <h2>Règles de tournage</h2>${liste(I.regles)}<p class="sub">${esc(I.reglesSource)}</p>
+      <h2>Formalités</h2>${liste(I.formalites)}
+      <h2>Adresses</h2>${contacts}` + versionLine();
+  }
+
   function vueTechnique() {
     if (S.techSub === 'prepa') return vuePrepa();
+    if (S.techSub === 'infos') return vueInfos();
     const j = jour();
     const cards = cartes().map((c) => {
       const s = S.cartes[c.id] || 0;
@@ -223,6 +258,47 @@
       <h2>Copies du soir · ${j.court}</h2><p class="sub">Copie vérifiée sur chaque SSD, par caméra.</p>
       <div class="grid3"><span></span>${P.ssd.map((s) => `<span class="h">${esc(s)}</span>`).join('')}${grid}</div>
       <div class="warn" style="margin-top:14px">Ne formate une carte qu'une fois sa copie faite sur les deux SSD.</div>` + versionLine();
+  }
+
+  // ---------- Vue Montage (l'ours) ----------
+  const fmtTc = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function montageData() {
+    const tous = [];
+    P.jours.forEach((j) => momentsDe(j).forEach((m) => plansDe(m).forEach((p) => tous.push({ j, m, p, on: !!S.done[p.id] }))));
+    const itv = interviews();
+    let t = 0;
+    const blocs = P.montage.map((b) => {
+      const plans = tous.filter((x) => (b.chapitres || []).includes(x.m.chapitre));
+      const its = itv.filter((i) => (b.interviews || []).includes(i.cat));
+      const debut = t; t += b.duree;
+      const total = plans.length + its.length;
+      const faits = plans.filter((x) => x.on).length + its.filter((i) => S.itvDone[i.id]).length;
+      return { ...b, plans, its, debut, fin: t, total, faits };
+    });
+    return { blocs, duree: t, tous, autresItv: itv.filter((i) => i.cat !== 'Dirigeant') };
+  }
+  function vueMontage() {
+    const { blocs, duree, tous, autresItv } = montageData();
+    const nTournes = tous.filter((x) => x.on).length;
+    const strip = `<div class="strip" role="img" aria-label="Ours du montage, ${fmtTc(duree)}">${blocs.map((b) => {
+      const pct = b.total ? b.faits / b.total : (b.pepites ? Math.min(1, nTournes / Math.max(1, tous.length)) : 0);
+      return `<a href="#ours-${b.id}" class="seg-ours${b.fort ? ' fort' : ''}" style="flex:${b.duree}" title="${esc(b.titre)}"><i style="height:${Math.round(pct * 100)}%"></i></a>`;
+    }).join('')}</div>
+      <div class="strip-axis"><span>0:00</span><span>${fmtTc(Math.round(duree / 2))}</span><span>${fmtTc(duree)}</span></div>`;
+    const cards = blocs.map((b) => {
+      const lignes = b.plans.map(({ j, m, p, on }) => `<li class="${on ? 'on' : ''}"><span class="mk">${on ? '✓' : ''}</span><span class="pl">${esc(p.label)}</span><span class="wh">${j.court} ${esc(heureDe(m))}</span></li>`).join('');
+      const itvs = b.its.map((i) => { const on = !!S.itvDone[i.id]; return `<li class="${on ? 'on' : ''}"><span class="mk">${on ? '✓' : ''}</span><span class="pl">Interview · ${esc(i.nom)}, ${esc(i.role || i.cat)}</span><span class="wh">${(P.jours.find((x) => x.id === i.jour) || {}).court || ''}</span></li>`; }).join('');
+      const pep = b.pepites ? `<p class="sub" style="margin:6px 0 0">${b.id === 'intro' ? 'Puisé dans' : 'Les meilleurs parmi'} les ${nTournes} plan${nTournes > 1 ? 's' : ''} tourné${nTournes > 1 ? 's' : ''} du voyage.</p>` : '';
+      return `<section class="ours${b.fort ? ' fort' : ''}" id="ours-${b.id}">
+        <div class="ours-h"><span class="ours-t">${esc(b.titre)}</span><span class="ours-d">${b.duree} s</span></div>
+        <div class="ours-m">${fmtTc(b.debut)} → ${fmtTc(b.fin)}${b.total ? ` · ${b.faits}/${b.total} tournés` : ''}</div>
+        ${b.desc ? `<p class="sub" style="margin:6px 0 0">${esc(b.desc)}</p>` : ''}${pep}
+        ${lignes || itvs ? `<ul class="ours-l">${itvs}${lignes}</ul>` : ''}</section>`;
+    }).join('');
+    const autres = autresItv.map((i) => { const on = !!S.itvDone[i.id]; return `<li class="${on ? 'on' : ''}"><span class="mk">${on ? '✓' : ''}</span><span class="pl">${esc(i.nom)} · ${esc(i.cat)}</span><span class="wh">${(P.jours.find((x) => x.id === i.jour) || {}).court || ''}</span></li>`; }).join('');
+    return strip + `<p class="sub">En rouge : les trois temps forts. Chaque bloc se remplit quand tu coches ses plans dans l'onglet Jour.</p>` + cards +
+      `<section class="ours"><div class="ours-h"><span class="ours-t">Interviews à répartir</span></div>
+        <p class="sub" style="margin:6px 0 0">Une ou deux phrases par chapitre.</p><ul class="ours-l">${autres}</ul></section>` + versionLine();
   }
 
   // ---------- Vue Bilan ----------
@@ -271,7 +347,7 @@
     const b = bilanData(j);
     return {
       moments: momentsDe(j).map((m) => ({
-        heure: heureDe(m), heure_prevue: m.heure, titre: m.titre, chapitre: m.chapitre || '',
+        heure: heureDe(m), heure_prevue: m.heure, titre: m.titre, chapitre: m.chapitre || '', lumiere: m.lum || '',
         plans: plansDe(m).map((p) => ({ plan: p.label, fait: !!S.done[p.id], coche_a: S.done[p.id] || null, ajoute_sur_place: !!p.ajoute }))
       })),
       interviews: b.itvJour.map((i) => ({ nom: i.nom, profil: i.cat, fonction: i.role, ou: i.ou, faite: !!S.itvDone[i.id], faite_a: S.itvDone[i.id] || null })),
@@ -311,7 +387,8 @@
     const main = $('main');
     const y = main.scrollTop;
     $('top').innerHTML = header();
-    main.innerHTML = { jour: vueJour, interviews: vueInterviews, technique: vueTechnique, bilan: vueBilan }[S.tab]();
+    if (!['jour', 'interviews', 'montage', 'technique', 'bilan'].includes(S.tab)) S.tab = 'jour';
+    main.innerHTML = { jour: vueJour, interviews: vueInterviews, montage: vueMontage, technique: vueTechnique, bilan: vueBilan }[S.tab]();
     main.scrollTop = y;
     document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
     const f = main.querySelector('form input, form select');
@@ -333,6 +410,7 @@
       case 'del-plan': S.extras[el.dataset.m] = (S.extras[el.dataset.m] || []).filter((p) => p.id !== id); delete S.done[id]; return go();
       case 'edit-time': edit = { type: 'time', id }; return render();
       case 'reset-time': delete S.heures[id]; edit = null; return go();
+      case 'reset-plan': delete S.planEdits[id]; edit = null; return go();
       case 'cancel': edit = null; return render();
       case 'itv': if (S.itvDone[id]) delete S.itvDone[id]; else S.itvDone[id] = new Date().toISOString(); return go();
       case 'edit-itv': edit = { type: 'itv', id }; return render();
@@ -369,15 +447,30 @@
     }
   });
 
-  // Appui long sur une carte : remise à « En caméra »
-  let pressTimer = null;
+  // Appui long : carte -> remise « En caméra » ; plan -> modifier son texte
+  let pressTimer = null, pressStart = null, pressFiredAt = 0;
+  const longPress = (el) => {
+    pressFiredAt = Date.now();
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) { /* pas de vibreur */ } }
+    if (el.dataset.act === 'carte') { S.cartes[el.dataset.id] = 0; go(); toast('Carte remise en caméra'); return; }
+    if (el.dataset.long === 'plan') { edit = { type: 'editplan', id: el.dataset.id }; render(); }
+  };
   document.addEventListener('pointerdown', (ev) => {
-    const el = ev.target.closest('[data-act="carte"]');
+    pressFiredAt = 0; // un nouvel appui annule l'appui long précédent
+    const el = ev.target.closest('[data-act="carte"], [data-long]');
     if (!el) return;
-    pressTimer = setTimeout(() => { pressTimer = 'fired'; S.cartes[el.dataset.id] = 0; go(); toast('Carte remise en caméra'); }, 650);
+    pressStart = { x: ev.clientX, y: ev.clientY };
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => longPress(el), 550);
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => document.addEventListener(t, () => { if (pressTimer && pressTimer !== 'fired') clearTimeout(pressTimer); }));
-  document.addEventListener('click', (ev) => { if (pressTimer === 'fired' && ev.target.closest('[data-act="carte"]')) { ev.stopImmediatePropagation(); pressTimer = null; } }, true);
+  document.addEventListener('pointermove', (ev) => {
+    if (pressStart && Math.hypot(ev.clientX - pressStart.x, ev.clientY - pressStart.y) > 10) { clearTimeout(pressTimer); pressStart = null; }
+  });
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => { clearTimeout(pressTimer); pressStart = null; }));
+  document.addEventListener('contextmenu', (ev) => { if (ev.target.closest('[data-long], [data-act="carte"]')) ev.preventDefault(); });
+  document.addEventListener('click', (ev) => {
+    if (pressFiredAt) { pressFiredAt = 0; ev.stopImmediatePropagation(); ev.preventDefault(); }
+  }, true);
 
   document.addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -393,6 +486,15 @@
       if (!id) S.itvExtra.push({ id: 'p' + uid(), ...champs });
       else if (S.itvExtra.some((i) => i.id === id)) S.itvExtra = S.itvExtra.map((i) => (i.id === id ? { ...i, ...champs } : i));
       else S.itvEdits[id] = { ...(S.itvEdits[id] || {}), ...champs };
+    } else if (kind === 'editplan') {
+      const label = (d.label || '').trim();
+      const extras = S.extras[f.dataset.m] || [];
+      const extra = extras.find((p) => p.id === id);
+      if (label && extra) extra.label = label;
+      else if (label) {
+        const base = P.jours.flatMap((j) => j.moments).flatMap((m) => m.plans).find((p) => p.id === id);
+        if (base && base.label === label) delete S.planEdits[id]; else S.planEdits[id] = label;
+      }
     } else if (kind === 'prepa') {
       const label = (d.label || '').trim();
       if (label) { S.prepaExtra.push({ id: 'u' + uid(), label }); S.prepaFerme.perso = false; }
