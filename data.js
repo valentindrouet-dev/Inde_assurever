@@ -21,8 +21,8 @@ window.PROGRAMME = {
           { id: 'j1p1', label: 'Le groupe qui sort de l’aéroport, valises à la main' },
           { id: 'j1p2', label: 'Rituel Mouli : fil rouge noué au poignet, sourires' } ] },
         { id: 'j1-dej', heure: '12h00', fin: '13h00', lum: 'INT JOUR', titre: 'JW Marriott Aerocity, déjeuner au K3', sous: 'Transfert 15 min · déjeuner à 12h15', chapitre: '1 · Arrivée', alerte: 'Déjeuner très court : ne pas compter dessus pour filmer.', plans: [] },
-        { id: 'j1-gare', heure: '13h00', fin: '14h15', lum: 'EXT JOUR', titre: 'Transfert vers la gare Hazrat Nizamuddin', sous: '22 km · 1h15', chapitre: '1 · Arrivée', plans: [] },
-        { id: 'j1-train', heure: '14h40', fin: '16h15', lum: 'INT JOUR', titre: 'Train Vande Bharat vers Agra', sous: 'Arrivée à Agra à 16h16', chapitre: '1 · Arrivée', note: 'Bon moment pour une première interview d’agence.', plans: [
+        { id: 'j1-gare', heure: '13h00', fin: '14h15', lum: 'TRAJET', titre: 'Transfert vers la gare Hazrat Nizamuddin', sous: '22 km · 1h15', chapitre: '1 · Arrivée', plans: [] },
+        { id: 'j1-train', heure: '14h40', fin: '16h15', lum: 'TRAJET', titre: 'Train Vande Bharat vers Agra', sous: 'Arrivée à Agra à 16h16', chapitre: '1 · Arrivée', note: 'Bon moment pour une première interview d’agence.', plans: [
           { id: 'j1p3', label: 'Quai et arrivée du train' },
           { id: 'j1p4', label: 'Dans le train : paysages par la vitre, groupe qui discute' } ] },
         { id: 'j1-hotel', heure: '17h00', fin: '18h00', lum: 'INT JOUR', titre: 'Arrivée à l’hôtel Taj Agra', sous: 'Accueil traditionnel, remise des clés', chapitre: '1 · Arrivée', alerte: 'Rig interdit dans les hôtels.', plans: [
@@ -43,7 +43,7 @@ window.PROGRAMME = {
           { id: 'j2p4', label: 'Lever du soleil sur le marbre, reflets dans le bassin' },
           { id: 'j2p5', label: 'Détails : incrustations, mains sur le marbre, surchaussures' },
           { id: 'j2p6', label: 'Photo de groupe sur le banc face au Taj' } ] },
-        { id: 'j2-route', heure: '09h00', fin: '12h30', lum: 'EXT JOUR', titre: 'Route vers Umaid Palace, Kalakho', sous: '175 km · 3h30', chapitre: '3 · Route', plans: [
+        { id: 'j2-route', heure: '09h00', fin: '12h30', lum: 'TRAJET', titre: 'Route vers Umaid Palace, Kalakho', sous: '175 km · 3h30', chapitre: '3 · Route', plans: [
           { id: 'j2p7', label: 'La route depuis l’autocar : villages, camions, chameaux' } ] },
         { id: 'j2-umaid', heure: '12h30', fin: '13h15', lum: 'EXT JOUR', titre: 'Déjeuner sur la terrasse d’Umaid Palace', sous: 'Départ vers Ranthambore à 13h15 · 160 km · 2h', chapitre: '3 · Route', plans: [
           { id: 'j2p8', label: 'Déjeuner sur la terrasse' } ] },
@@ -60,7 +60,7 @@ window.PROGRAMME = {
           { id: 'j3p1', label: 'Brume, lumière rasante, souffle des participants dans le froid' },
           { id: 'j3p2', label: 'L’animal : tigre si possible, sinon cerfs, singes, oiseaux' },
           { id: 'j3p3', label: 'Le guide qui montre du doigt, réactions du groupe' } ] },
-        { id: 'j3-route', heure: '10h15', fin: '13h45', lum: 'EXT JOUR', titre: 'Départ vers Jaipur', sous: '185 km · 3h30 · déjeuner à Samode Haveli à 14h00', chapitre: '5 · Jaipur', plans: [] },
+        { id: 'j3-route', heure: '10h15', fin: '13h45', lum: 'TRAJET', titre: 'Départ vers Jaipur', sous: '185 km · 3h30 · déjeuner à Samode Haveli à 14h00', chapitre: '5 · Jaipur', plans: [] },
         { id: 'j3-tuktuk', heure: '15h15', fin: '16h15', lum: 'EXT JOUR', titre: 'Pink tuk-tuks dans Jaipur', sous: 'Visite d’orientation · 1 h', chapitre: '5 · Jaipur', plans: [
           { id: 'j3p4', label: 'Tuk-tuks roses qui démarrent en file' },
           { id: 'j3p5', label: 'Façades roses de Jaipur' } ] },
@@ -88,7 +88,7 @@ window.PROGRAMME = {
         { id: 'j4-dera', heure: '11h45', fin: '14h00', lum: 'EXT JOUR', titre: 'Carnaval à Dera Amer', sous: 'Accueil des éléphants, déjeuner privé', chapitre: '7 · Amber', note: 'Journée très colorée : bonne pour l’intro et le final.', plans: [
           { id: 'j4p3', label: 'Accueil par les éléphants' },
           { id: 'j4p4', label: 'Henné, chiromancien, potier, magicien, funambule, tir aux ballons' } ] },
-        { id: 'j4-vol', heure: '17h05', fin: '18h10', lum: 'INT JOUR', titre: 'Vol IX 1370 Jaipur → Delhi', sous: 'Départ vers l’aéroport à 14h00 · arrivée 18h10', chapitre: '7 · Amber', alerte: 'Franchise cabine du vol intérieur souvent plus faible.', plans: [
+        { id: 'j4-vol', heure: '17h05', fin: '18h10', lum: 'TRAJET', titre: 'Vol IX 1370 Jaipur → Delhi', sous: 'Départ vers l’aéroport à 14h00 · arrivée 18h10', chapitre: '7 · Amber', alerte: 'Franchise cabine du vol intérieur souvent plus faible.', plans: [
           { id: 'j4p5', label: 'Embarquement ou décollage (raccord pour la carte animée)' } ] },
         { id: 'j4-imperial', heure: '20h00', fin: '22h00', lum: 'INT NUIT', titre: 'Arrivée à The Imperial', sous: 'Transfert 1 h · dîner au 1911 à 21h00', chapitre: '8 · Delhi', plans: [] }
       ]
@@ -101,7 +101,7 @@ window.PROGRAMME = {
           { id: 'j5p1', label: 'La cour, les escaliers, les pigeons' } ] },
         { id: 'j5-cyclo', heure: '09h30', fin: '10h15', lum: 'EXT JOUR', titre: 'Balade en cyclo-pousse', sous: '31 cyclo-pousses · 30-40 min', chapitre: '8 · Delhi', plans: [
           { id: 'j5p2', label: 'Cyclo-pousses dans les ruelles, en subjectif et de côté' } ] },
-        { id: 'j5-newdelhi', heure: '10h30', fin: '11h00', lum: 'EXT JOUR', titre: 'Tour de New Delhi en autocar', sous: 'Palais du gouvernement, Porte de l’Inde', chapitre: '8 · Delhi', plans: [
+        { id: 'j5-newdelhi', heure: '10h30', fin: '11h00', lum: 'TRAJET', titre: 'Tour de New Delhi en autocar', sous: 'Palais du gouvernement, Porte de l’Inde', chapitre: '8 · Delhi', plans: [
           { id: 'j5p3', label: 'Porte de l’Inde depuis l’autocar' } ] },
         { id: 'j5-sikh', heure: '11h00', fin: '12h15', lum: 'EXT JOUR', titre: 'Temple sikh Bangla Sahib', sous: 'Déjeuner au Kwality à 12h15', chapitre: '8 · Delhi', alerte: 'Tête couverte, pieds nus. Pas de rig à l’intérieur, demander avant de filmer.', plans: [
           { id: 'j5p4', label: 'Têtes couvertes, pieds nus, bassin' },
@@ -119,9 +119,9 @@ window.PROGRAMME = {
       moments: [
         { id: 'j6-checkout', heure: '08h30', fin: '08h45', lum: 'INT JOUR', titre: 'Check-out', sous: 'Petit-déjeuner à 06h30 · bagages devant la chambre', chapitre: 'Final', plans: [
           { id: 'j6p1', label: 'Valises alignées à la réception, check-out' } ] },
-        { id: 'j6-aeroport', heure: '08h45', fin: '09h45', lum: 'EXT JOUR', titre: 'Transfert vers l’aéroport', sous: '1 h · pas de camion de bagages', chapitre: 'Final', plans: [
+        { id: 'j6-aeroport', heure: '08h45', fin: '09h45', lum: 'TRAJET', titre: 'Transfert vers l’aéroport', sous: '1 h · pas de camion de bagages', chapitre: 'Final', plans: [
           { id: 'j6p2', label: 'Derniers regards depuis l’autocar, aéroport' } ] },
-        { id: 'j6-vol', heure: '12h00', fin: '13h00', lum: 'INT JOUR', titre: 'Vol AI 143 vers Paris', sous: 'Arrivée à Paris CDG à 19h05 · garder les e-tickets papier', chapitre: 'Final', plans: [
+        { id: 'j6-vol', heure: '12h00', fin: '13h00', lum: 'TRAJET', titre: 'Vol AI 143 vers Paris', sous: 'Arrivée à Paris CDG à 19h05 · garder les e-tickets papier', chapitre: 'Final', plans: [
           { id: 'j6p3', label: 'L’avion ou le hublot, pour fermer le film' } ] }
       ]
     }

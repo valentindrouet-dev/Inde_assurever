@@ -34,6 +34,7 @@ h2:first-child{margin-top:4px}
 .lum-int-jour{--lum-bg:#F1D9C0;--lum-ink:#7A3F12;--lum-tag:#DDB38A}
 .lum-ext-nuit{--lum-bg:#D3DAE4;--lum-ink:#233B66;--lum-tag:#A9B7CC}
 .lum-int-nuit{--lum-bg:#DCD1E2;--lum-ink:#4B2F63;--lum-tag:#B9A5C7}
+.lum-trajet{--lum-bg:#E2DED6;--lum-ink:#47423B;--lum-tag:#C5BFB4}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .lumtag{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--lum-ink);background:var(--lum-tag);border-radius:10px;padding:1px 8px}
 .time{background:none;border:0;padding:0;text-align:left;align-self:start;font:400 20px/1.1 "IM Fell English",Georgia,serif;color:var(--red);min-height:32px}

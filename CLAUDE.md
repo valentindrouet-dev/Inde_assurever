@@ -11,7 +11,7 @@ Petite appli web installable sur iPhone (PWA), hors connexion, pour le tournage 
 - `version.js` : numéro de version affiché en bas de chaque écran.
 - `docs/` : PDF consultables hors connexion (Technique › Infos).
 
-Onglets : Jour (moments colorés selon la lumière INT/EXT JOUR/NUIT, appui long sur un plan pour modifier son texte), Interviews, Montage (l'ours, défini dans `data.montage`, relié aux moments par `chapitre`), Technique (Sur place, Prépa départ, Inventaire avec checklist départ/retour, Infos), Bilan.
+Onglets : Jour (moments colorés selon la lumière INT/EXT JOUR/NUIT, trajets en car, train ou avion en gris (TRAJET), appui long sur un plan pour modifier son texte), Interviews, Montage (l'ours, défini dans `data.montage`, relié aux moments par `chapitre`), Technique (Sur place, Prépa départ, Inventaire avec checklist départ/retour, Infos), Bilan.
 
 ## Version
 
