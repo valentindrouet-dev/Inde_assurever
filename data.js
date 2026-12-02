@@ -172,7 +172,8 @@ window.PROGRAMME = {
       { id: 'iph4', label: 'Rig complet : poignée, micro, alimentation, chauffe après 15 min' },
       { id: 'iph5', label: 'Verrouillage auto, mode économie et notifications coupés pendant les prises' },
       { id: 'iph6', label: 'Import sur le Mac par câble : temps mesuré pour 10 Go' },
-      { id: 'iph7', label: 'Cette appli installée sur l’écran d’accueil et ouverte une fois avec du réseau' } ] },
+      { id: 'iph7', label: 'Cette appli installée sur l’écran d’accueil et ouverte une fois avec du réseau' },
+      { id: 'iph8', label: 'Changer les lentilles de l’iPhone' } ] },
     { id: 'son', titre: 'Son', items: [
       { id: 'son1', label: 'Micros sans fil chargés, appairés avec chaque A7S III et l’iPhone' },
       { id: 'son2', label: 'Interview test dans un lieu bruyant, piste de sécurité à -6 dB' },
@@ -224,7 +225,9 @@ window.PROGRAMME = {
       { id: 'mat5', label: '2 adaptateurs universels (prises C, D et M)' },
       { id: 'mat6', label: 'Multiprise française' },
       { id: 'mat7', label: 'Kit de nettoyage, housses anti-poussière, sachets anti-humidité' },
-      { id: 'mat8', label: 'Tenue sobre (safari, temples) et tenue de gala pour le 10 déc.' } ] },
+      { id: 'mat8', label: 'Tenue sobre (safari, temples) et tenue de gala pour le 10 déc.' },
+      { id: 'mat9', label: 'Chargeur externe (batterie)' },
+      { id: 'mat10', label: 'Lanière de cou pour l’iPhone' } ] },
     { id: 'voy', titre: 'Voyage et douane', items: [
       { id: 'voy1', label: 'Liste du matériel avec numéros de série, photos et factures, papier + téléphone' },
       { id: 'voy2', label: 'Assurance du matériel valable en Inde' },
