@@ -130,10 +130,10 @@ window.PROGRAMME = {
   prepa: [
     { id: 'reg', titre: 'Réglages à décider d’abord', items: [
       { id: 'reg1', label: 'Cadence : 50 i/s partout (A7S III et iPhone), ralentis en 100 i/s' },
-      { id: 'reg2', label: 'A7S III : XAVC S 4K 25p 10 bits 4:2:2 (ou XAVC S-I si cartes et disques suivent)' },
+      { id: 'reg2', label: 'A7S III : XAVC HS 4K 50p, 4:2:2 10 bits' },
       { id: 'reg3', label: 'A7S III : S-Log3 / S-Gamut3.Cine, ISO de base 640 ou 12 800' },
       { id: 'reg4', label: 'iPhone : Blackmagic Camera, Apple Log, 50 i/s, obturateur 180°' },
-      { id: 'reg5', label: 'iPhone : HEVC Log en interne, ProRes Log seulement sur SSD externe' },
+      { id: 'reg5', label: 'iPhone : ProRes 422 HQ Apple Log sur SSD (rig), HEVC Apple Log 10 bits en interne à la main' },
       { id: 'reg6', label: 'Heure : toutes les caméras passées à l’heure indienne à l’atterrissage, en même temps' },
       { id: 'reg7', label: 'A7S III en mode PAL (Sélecteur NTSC/PAL) sur les deux boîtiers, cartes reformatées' },
       { id: 'reg8', label: 'Obturateur 1/100 s en 50 i/s ; à 100 i/s, garder 1/100 s sous lumière artificielle' } ] },
