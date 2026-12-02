@@ -147,7 +147,7 @@
   // ---------- Vue Jour ----------
   // Heure actuelle en Inde et à Paris
   const heureLieu = (tz) => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).replace(':', 'h');
-  const clockText = () => `Inde ${heureLieu('Asia/Kolkata')} · Paris ${heureLieu('Europe/Paris')}`;
+  const clockText = () => `<b>Inde ${heureLieu('Asia/Kolkata')}</b><span>Paris ${heureLieu('Europe/Paris')}</span>`;
   const minutesInde = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).split(':'); return +h * 60 + +m; };
 
   // Vue agenda façon Google Agenda : un bloc par moment, de son heure à celle du suivant
@@ -493,7 +493,8 @@
   function render() {
     const main = $('main');
     const y = main.scrollTop;
-    $('top').innerHTML = `<div class="clock" id="clock">${clockText()}</div>` + header();
+    // L'heure se place à droite du titre, sous la ligne du soleil
+    $('top').innerHTML = header().replace(/<h1>([\s\S]*?)<\/h1>/, (_, t) => `<div class="titrow"><h1>${t}</h1><div class="clock" id="clock" aria-label="Heure en Inde et à Paris">${clockText()}</div></div>`);
     if (!['jour', 'interviews', 'montage', 'technique', 'bilan'].includes(S.tab)) S.tab = 'jour';
     main.innerHTML = { jour: vueJour, interviews: vueInterviews, montage: vueMontage, technique: vueTechnique, bilan: vueBilan }[S.tab]();
     main.scrollTop = y;
@@ -681,7 +682,7 @@
   // Horloge : mise à jour toutes les 20 s, et l'agenda chaque minute (ligne « maintenant »)
   let derniereMinute = minutesInde();
   setInterval(() => {
-    const c = $('clock'); if (c) c.textContent = clockText();
+    const c = $('clock'); if (c) c.innerHTML = clockText();
     const mn = minutesInde();
     if (mn !== derniereMinute) { derniereMinute = mn; if (S.tab === 'jour' && S.jourVue === 'agenda' && !edit) render(); }
   }, 20000);
