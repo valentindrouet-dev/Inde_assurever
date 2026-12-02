@@ -182,8 +182,7 @@
     }).join('');
     const maintenant = jourAuj && jourAuj.id === j.id ? minutesInde() : null;
     const ligneNow = maintenant !== null && maintenant >= h0 * 60 && maintenant <= h1 * 60 ? `<div class="ag-now" style="top:${y(maintenant)}px" aria-label="Maintenant"></div>` : '';
-    return `<p class="sub" style="margin-top:8px">Touche un bloc pour voir ses plans.</p>
-      <div class="agenda" style="height:${(h1 - h0) * PX + 12}px">${lignes.join('')}${cases}${ligneNow}</div>` + versionLine();
+    return `<div class="agenda" style="margin-top:16px" style="height:${(h1 - h0) * PX + 12}px">${lignes.join('')}${cases}${ligneNow}</div>` + versionLine();
   }
 
   function vueJour() {
@@ -259,7 +258,7 @@
         </div></div>`;
     }).join('') || '<p class="hint">Personne dans ce profil.</p>';
     const add = edit && edit.type === 'itv' && edit.id === '' ? formPersonne(null) : `<button type="button" class="ghost" data-act="add-itv">+ Ajouter une personne</button>`;
-    return rows + add + `<p class="hint">Les noms entre crochets sont à compléter avec la liste Assurever.</p>` + versionLine();
+    return rows + add + versionLine();
   }
 
   // ---------- Vue Technique ----------
@@ -281,7 +280,7 @@
       <form class="form" data-form="prepa"><input type="text" name="label" placeholder="Point à ajouter" required autocomplete="off">
       <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div></form>`
       : `<button type="button" class="ghost" data-act="add-prepa">+ Ajouter un point</button>`;
-    return `<p class="sub" style="margin-top:6px">Tout ce qu'il faut faire et vérifier avant le départ. Les sections terminées se replient.</p>${secs}${add}` + versionLine();
+    return `${secs}${add}` + versionLine();
   }
 
   // ---------- Inventaire ----------
@@ -324,7 +323,7 @@
     const add = edit && edit.type === 'inv' && edit.id === '' ? formObjet(null) : `<button type="button" class="ghost" data-act="add-inv">+ Ajouter un objet</button>`;
     const manque = mode === 'retour' ? items.filter((i) => S.inv.depart[i.id] && !S.inv.retour[i.id]) : [];
     const alerte = manque.length ? `<div class="warn" style="margin-top:12px">Parti mais pas encore coché au retour : ${manque.map((i) => esc(i.nom)).join(', ')}.</div>` : '';
-    return `<p class="sub" style="margin-top:6px">${mode === 'depart' ? 'Coche chaque objet en faisant le sac.' : 'Coche chaque objet au moment de repartir.'} Appui long sur un objet pour le modifier.</p>${alerte}${secs}${add}
+    return `${alerte}${secs}${add}
       <button type="button" class="secondary" data-act="reset-inv">Tout décocher (${mode === 'depart' ? 'départ' : 'retour'})</button>` + versionLine();
   }
 
@@ -337,8 +336,8 @@
     const contacts = I.contacts.map((c) => `<div class="item"><div class="t">${esc(c.titre)}</div>${c.lignes.map((l) => `<div class="s">${esc(l)}</div>`).join('')}</div>`).join('');
     const liste = (arr) => `<ul class="rules">${arr.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`;
     return `<h2>Documents</h2>${docs}
-      <h2>Vols</h2>${vols}<p class="sub">${esc(I.volsNote)}</p>
-      <h2>Règles de tournage</h2>${liste(I.regles)}<p class="sub">${esc(I.reglesSource)}</p>
+      <h2>Vols</h2>${vols}
+      <h2>Règles de tournage</h2>${liste(I.regles)}
       <h2>Formalités</h2>${liste(I.formalites)}
       <h2>Adresses</h2>${contacts}` + versionLine();
   }
@@ -360,11 +359,10 @@
       : `<button type="button" class="ghost" data-act="add-carte">+ Ajouter une carte</button>`;
     const grid = copiesDe(j.id).map(({ cam, v }) => `<span class="cam">${esc(cam)}</span>` +
       v.map((on, k) => `<button type="button" class="sq" data-act="copie" data-cam="${esc(cam)}" data-k="${k}" aria-pressed="${on}" aria-label="${esc(cam)} sur ${esc(P.ssd[k])}">${on ? '✓' : ''}</button>`).join('')).join('');
-    return `<h2>Cartes mémoire</h2><p class="sub">Touche une carte pour passer à l'étape suivante. Un appui long remet à zéro.</p>
+    return `<h2>Cartes mémoire</h2>
       <div class="legend">${ETATS.map((e) => `<span>${e}</span>`).join('')}</div>${cards}${addCard}
-      <h2>Copies du soir · ${j.court}</h2><p class="sub">Copie vérifiée sur chaque SSD, par caméra.</p>
-      <div class="grid3"><span></span>${P.ssd.map((s) => `<span class="h">${esc(s)}</span>`).join('')}${grid}</div>
-      <div class="warn" style="margin-top:14px">Ne formate une carte qu'une fois sa copie faite sur les deux SSD.</div>` + versionLine();
+      <h2>Copies du soir · ${j.court}</h2>
+      <div class="grid3"><span></span>${P.ssd.map((s) => `<span class="h">${esc(s)}</span>`).join('')}${grid}</div>` + versionLine();
   }
 
   // ---------- Vue Montage (l'ours) ----------
@@ -395,7 +393,7 @@
     const cards = blocs.map((b) => {
       const lignes = b.plans.map(({ j, m, p, on }) => `<li class="${on ? 'on' : ''}"><span class="mk">${on ? '✓' : ''}</span><span class="pl">${esc(p.label)}</span><span class="wh">${j.court} ${esc(heureDe(m))}</span></li>`).join('');
       const itvs = b.its.map((i) => { const on = !!S.itvDone[i.id]; return `<li class="${on ? 'on' : ''}"><span class="mk">${on ? '✓' : ''}</span><span class="pl">Interview · ${esc(i.nom)}, ${esc(i.role || i.cat)}</span><span class="wh">${(P.jours.find((x) => x.id === i.jour) || {}).court || ''}</span></li>`; }).join('');
-      const pep = b.pepites ? `<p class="sub" style="margin:6px 0 0">${b.id === 'intro' ? 'Puisé dans' : 'Les meilleurs parmi'} les ${nTournes} plan${nTournes > 1 ? 's' : ''} tourné${nTournes > 1 ? 's' : ''} du voyage.</p>` : '';
+      const pep = '';
       return `<section class="ours${b.fort ? ' fort' : ''}" id="ours-${b.id}">
         <div class="ours-h"><span class="ours-t">${esc(b.titre)}</span><span class="ours-d">${b.duree} s</span></div>
         <div class="ours-m">${fmtTc(b.debut)} → ${fmtTc(b.fin)}${b.total ? ` · ${b.faits}/${b.total} tournés` : ''}</div>
@@ -403,9 +401,8 @@
         ${lignes || itvs ? `<ul class="ours-l">${itvs}${lignes}</ul>` : ''}</section>`;
     }).join('');
     const autres = autresItv.map((i) => { const on = !!S.itvDone[i.id]; return `<li class="${on ? 'on' : ''}"><span class="mk">${on ? '✓' : ''}</span><span class="pl">${esc(i.nom)} · ${esc(i.cat)}</span><span class="wh">${(P.jours.find((x) => x.id === i.jour) || {}).court || ''}</span></li>`; }).join('');
-    return strip + `<p class="sub">En rouge : les trois temps forts. Chaque bloc se remplit quand tu coches ses plans dans l'onglet Jour.</p>` + cards +
-      `<section class="ours"><div class="ours-h"><span class="ours-t">Interviews à répartir</span></div>
-        <p class="sub" style="margin:6px 0 0">Une ou deux phrases par chapitre.</p><ul class="ours-l">${autres}</ul></section>` + versionLine();
+    return strip + cards +
+      `<section class="ours"><div class="ours-h"><span class="ours-t">Interviews à répartir</span></div><ul class="ours-l">${autres}</ul></section>` + versionLine();
   }
 
   // ---------- Vue Bilan ----------
@@ -443,9 +440,7 @@
       <button type="button" class="primary" data-act="export-jour">Exporter ${j.court} pour Claude</button>
       <button type="button" class="secondary" data-act="copy-jour">Copier le bilan en texte</button>
       <button type="button" class="secondary" data-act="export-tout">Exporter tout le voyage</button>
-      <p class="hint">Envoie le fichier ou colle le texte dans le chat avec Claude.</p>
       <h2>Sauvegarde</h2>
-      <p class="sub">L'export de tout le voyage sert aussi de sauvegarde. Pour la recharger sur un autre téléphone :</p>
       <label class="secondary" style="display:flex;align-items:center;justify-content:center">Restaurer une sauvegarde<input type="file" id="restore" accept="application/json,.json" hidden></label>` + versionLine();
   }
 
