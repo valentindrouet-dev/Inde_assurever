@@ -256,11 +256,13 @@
       return `<div class="person">
         <button type="button" class="round" data-act="itv" data-id="${i.id}" aria-pressed="${on}" aria-label="Interview faite">${on ? '✓' : ''}</button>
         <div class="pinfo">
-          <div class="pname"><span>${esc(i.nom)}</span><span class="tag">${esc(i.cat)}</span></div>
+          <div class="pname"><span>${esc(i.nom)}</span></div>
           <div class="prole">${esc(i.role || '')}</div>
           <div class="pwhere">${esc(i.ou || '')}${j ? ' · ' + j.court + ' ' + esc(j.label) : ''}${on ? ' · faite à ' + hhmm(S.itvDone[i.id]) : ''}</div>
-          <div class="camchoix" role="group" aria-label="Caméra utilisée">${Object.keys(CAMS).map((c) => { const sel = (S.itvCam[i.id] || []).includes(c); return `<button type="button" data-act="itvcam" data-id="${i.id}" data-cam="${c}" aria-pressed="${sel}" aria-label="${CAMS[c].alt}"><img src="${CAMS[c].img}" alt="" width="60" height="20"></button>`; }).join('')}</div>
           <button type="button" class="link" data-act="edit-itv" data-id="${i.id}">Modifier</button>
+        </div>
+        <div class="pside"><span class="tag">${esc(i.cat)}</span>
+          <div class="camchoix" role="group" aria-label="Caméra utilisée">${Object.keys(CAMS).map((c) => { const sel = (S.itvCam[i.id] || []).includes(c); return `<button type="button" data-act="itvcam" data-id="${i.id}" data-cam="${c}" aria-pressed="${sel}" aria-label="${CAMS[c].alt}"><img src="${CAMS[c].img}" alt="" width="60" height="20"></button>`; }).join('')}</div>
         </div></div>`;
     }).join('') || '<p class="hint">Personne dans ce profil.</p>';
     const add = edit && edit.type === 'itv' && edit.id === '' ? formPersonne(null) : `<button type="button" class="ghost" data-act="add-itv">+ Ajouter une personne</button>`;
