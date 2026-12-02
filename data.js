@@ -243,6 +243,73 @@ window.PROGRAMME = {
       { id: 'veille4', label: 'Sac caméra en cabine, sous la limite de poids' },
       { id: 'veille5', label: 'Export « Tout le voyage » fait une fois depuis l’appli (test de sauvegarde)' } ] }
   ],
+  // Onglet Astuces : l'essentiel des réglages, à relire sur place.
+  astuces: [
+    { id: 'reg', titre: 'Réglages de base', items: [
+      'Tout en 50 i/s, mode PAL. Ralentis en 100 i/s.',
+      'Obturateur 1/100 s (180°) sur les deux caméras.',
+      'A7S III : XAVC HS 4K 50p, 4:2:2 10 bits, S-Log3 / S-Gamut3.Cine.',
+      'iPhone sur rig + SSD : ProRes 422 HQ, Apple Log.',
+      'iPhone à la main : HEVC Apple Log 10 bits, en interne.',
+      'iPhone : Vidéo HDR désactivée, tout filmer dans Blackmagic Camera.' ] },
+    { id: 'sony', titre: 'Exposition Sony', items: [
+      'Gamma Display Assist activé pour voir l’image contrastée.',
+      'Zébra C1 « 94+ » : hautes lumières cramées. Toujours actif.',
+      'Zébra C2 « Stdrd+Gamme 55 ± 5 » : peau claire, côté éclairé du visage.',
+      'De jour : ISO 640, exposition +0,5 à +1 diaph.',
+      'Peaux foncées : 40 à 50 %, normal qu’elles n’aient pas de zébra.',
+      'Scène contrastée : protéger d’abord les hautes lumières.',
+      'Plein soleil : filtre ND variable pour rester vers f/2.8-f/4.' ] },
+    { id: 'iph', titre: 'Exposition iPhone', items: [
+      'Verrouiller ISO et obturateur, jamais d’exposition auto.',
+      'LUT d’affichage Apple Log → Rec.709.',
+      'Fausses couleurs : rose = peau, vert = gris moyen, rouge = cramé.',
+      'Zébra de départ : 50 à 60 % sur la peau (à caler sur le Sony).',
+      'ISO jusqu’à ~400 propre, ~800 correct, 1600 en dépannage.',
+      'Basse lumière : objectif principal seulement, sinon l’A7S III.',
+      'Pas de diaphragme : ND sur le rig en plein soleil.' ] },
+    { id: 'nuit', titre: 'Basse lumière Sony', items: [
+      'ISO 12 800 (2e ISO natif), plus propre que 3200 ou 6400.',
+      'Jusqu’à ~25 600, voire 51 200 en dépannage.',
+      'Ouverture maximale, objectif lumineux.',
+      '1/100 s ; 1/50 s possible sur un plan fixe.',
+      'Exposition neutre, ne jamais sous-exposer.',
+      'Feu d’artifice : ISO 640 à 1600, sur pied, zébra C1.' ] },
+    { id: 'kelvin', titre: 'Température de couleur', items: [
+      'Plein soleil : 5600 K.',
+      'Ombre, ciel couvert : 6000 à 6500 K.',
+      'Lever et coucher du soleil : 5600 K, sans corriger.',
+      'Intérieur chaud : 3200 à 3600 K.',
+      'Mixte, LED, néons : 4300 à 5000 K.',
+      'Nuit, feu, bougies : 3600 à 4000 K.',
+      'Teinte à 0. Même valeur sur les deux caméras, en même temps.' ] },
+    { id: 'raccord', titre: 'Raccord entre caméras', items: [
+      'Même Kelvin, même obturateur, même cadence.',
+      'Feuille blanche ou charte, 5 s par caméra, à chaque nouveau lieu.',
+      'Clap au début de la journée pour la synchro.',
+      'Heure des caméras calée à la seconde (heure indienne).' ] },
+    { id: 'af', titre: 'Autofocus Sony', items: [
+      'AF-C, zone Large ou Zone, détection des yeux humains.',
+      'Suivi tactile : toucher le visage sur l’écran.',
+      'Vitesse de transition AF : 3 ou 4.',
+      'Sensibilité au changement de sujet : 3.',
+      'Annuler le suivi : icône X ou centre de la molette.' ] },
+    { id: 'stab', titre: 'Stabilisation', items: [
+      'Sony à main levée : SteadyShot Active (léger recadrage).',
+      'Sony sur pied : SteadyShot Off.',
+      'iPhone sur rig stabilisé : Standard.',
+      'iPhone à main levée : Cinématique.',
+      'Éviter la stabilisation dans DaVinci : trop lourde.' ] },
+    { id: 'touches', titre: 'Touches Sony', items: [
+      'C1 : zébras oui / non.',
+      'C2 : niveau de zébra (C1 ↔ C2).',
+      'C3 : Gamma Display Assist.',
+      'Mêmes réglages sur les deux boîtiers (Enreg./Charger réglages).' ] },
+    { id: 'photo', titre: 'Photos de groupe', items: [
+      'iPhone de préférence : 48 Mpx, bon HDR, partage immédiat.',
+      'Sur petit pied, retardateur + rafale.',
+      'A7S III au safari (téléphones interdits) et la nuit.' ] }
+  ],
   // Technique › Inventaire : matériel emporté, coché au départ et au retour.
   // Les objets ajoutés sur le téléphone sont gardés à part dans l'appli.
   categoriesInventaire: ['Documents', 'Caméras', 'Alimentation', 'Stockage', 'Lumière', 'Son', 'Informatique', 'Sacs', 'Perso'],

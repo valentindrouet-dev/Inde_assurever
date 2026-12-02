@@ -27,6 +27,7 @@
     prepa: {},       // itemId de la checklist départ -> heure ISO
     prepaExtra: [],  // points ajoutés à la checklist départ
     prepaFerme: {},  // sectionId -> true si repliée
+    astOuvert: {},   // astuceId -> true si dépliée
     inv: { depart: {}, retour: {} }, // objetId -> heure ISO, coché au départ / au retour
     invExtra: [],    // objets ajoutés
     invEdits: {},    // objetId -> champs modifiés (ou {supprime:true})
@@ -113,6 +114,7 @@
       return `<div class="meta"><span>${n} faite${n > 1 ? 's' : ''} sur ${all.length}</span></div><h1>Interviews</h1>
         <div class="chips">${['Tous', ...CATS].map((c) => `<button type="button" data-act="filtre" data-id="${c}" aria-pressed="${S.filtre === c}">${c}</button>`).join('')}</div>`;
     }
+    if (S.tab === 'astuces') return `<div class="meta"><span>L'essentiel du tournage</span></div><h1>Astuces</h1>`;
     if (S.tab === 'montage') {
       const { blocs, duree } = montageData();
       const t = blocs.reduce((n, b) => n + b.total, 0), d = blocs.reduce((n, b) => n + b.faits, 0);
@@ -335,6 +337,12 @@
       <button type="button" class="secondary" data-act="reset-inv">Tout décocher (${mode === 'depart' ? 'départ' : 'retour'})</button>` + versionLine();
   }
 
+  // ---------- Astuces ----------
+  function vueAstuces() {
+    return P.astuces.map((a) => `<details class="sec ast" data-ast="${a.id}"${S.astOuvert[a.id] ? ' open' : ''}>
+      <summary><span>${esc(a.titre)}</span></summary><ul class="rules">${a.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>`).join('') + versionLine();
+  }
+
   function vueInfos() {
     const I = P.infos;
     const docs = I.documents.map((d) => `<a class="doc" href="${esc(d.fichier)}" target="_blank" rel="noopener">
@@ -498,8 +506,8 @@
     const y = main.scrollTop;
     // L'heure se place à droite du titre, sous la ligne du soleil
     $('top').innerHTML = header().replace(/<h1>([\s\S]*?)<\/h1>/, (_, t) => `<div class="titrow"><h1>${t}</h1><div class="clock" id="clock" aria-label="Heure en Inde et à Paris">${clockText()}</div></div>`);
-    if (!['jour', 'interviews', 'montage', 'technique', 'bilan'].includes(S.tab)) S.tab = 'jour';
-    main.innerHTML = { jour: vueJour, interviews: vueInterviews, montage: vueMontage, technique: vueTechnique, bilan: vueBilan }[S.tab]();
+    if (!['jour', 'interviews', 'montage', 'technique', 'astuces', 'bilan'].includes(S.tab)) S.tab = 'jour';
+    main.innerHTML = { jour: vueJour, interviews: vueInterviews, montage: vueMontage, technique: vueTechnique, astuces: vueAstuces, bilan: vueBilan }[S.tab]();
     main.scrollTop = y;
     document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
     const f = main.querySelector('form input, form select');
@@ -657,6 +665,7 @@
     const sum = ev.target.closest('details.sec > summary');
     if (!sum) return;
     const d = sum.parentElement;
+    if (d.dataset.ast) { S.astOuvert[d.dataset.ast] = !d.open; save(); return; }
     S.prepaFerme[d.dataset.sec] = d.open; // le clic va inverser l'état
     save();
   });

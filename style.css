@@ -119,8 +119,8 @@ label.f{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:
 .version{margin:28px 0 4px;text-align:center;font-size:12px;color:var(--mute)}
 .hint{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
 
-.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--night);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:4px 0;border:0;background:transparent;color:#BFA982;font-size:11px}
+.nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--night);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:4px 0;border:0;background:transparent;color:#BFA982;font-size:10.5px}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current="page"]{color:#F4E3BE;font-weight:600}
 .nav button[aria-current="page"] svg{stroke:#E8574F}
@@ -193,3 +193,4 @@ input[type=number]{width:100%;min-height:44px;padding:8px 10px;border-radius:6px
 .camchoix button img{display:block;width:60px;height:20px;opacity:.35;filter:grayscale(1)}
 .camchoix button[aria-pressed="true"]{border:1.5px solid var(--red);background:var(--card)}
 .camchoix button[aria-pressed="true"] img{opacity:1;filter:none}
+.ast .rules{margin:2px 0 6px;font-size:15px}
