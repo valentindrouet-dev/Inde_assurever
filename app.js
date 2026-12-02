@@ -26,7 +26,7 @@
     prepa: {},       // itemId de la checklist départ -> heure ISO
     prepaExtra: [],  // points ajoutés à la checklist départ
     prepaFerme: {},  // sectionId -> true si repliée
-    tab: 'jour', jour: 'j1', filtre: 'Tous', techSub: 'place'
+    tab: 'jour', jour: 'j1', filtre: 'Tous', techSub: 'place', jourVue: 'liste'
   });
   let S = vide();
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* stockage vide */ }
@@ -91,9 +91,13 @@
     const j = jour();
     if (S.tab === 'jour') {
       const { t, d } = compte(j);
+      const vue = S.jourVue === 'agenda' ? 'agenda' : 'liste';
       return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span><span>soleil ${esc(j.soleil)}</span></div>
         <h1>${esc(j.titre)}</h1>${dayPills()}
-        <div class="progress"><div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} plans</div>`;
+        <div class="progress"><div class="seg2" role="group" aria-label="Affichage">
+          <button type="button" data-act="vue" data-id="liste" aria-pressed="${vue === 'liste'}">Liste</button>
+          <button type="button" data-act="vue" data-id="agenda" aria-pressed="${vue === 'agenda'}">Agenda</button></div>
+          <div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} plans</div>`;
     }
     if (S.tab === 'interviews') {
       const all = interviews();
@@ -125,7 +129,49 @@
   }
 
   // ---------- Vue Jour ----------
+  // Heure actuelle en Inde et à Paris
+  const heureLieu = (tz) => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz }).replace(':', 'h');
+  const clockText = () => `Inde ${heureLieu('Asia/Kolkata')} · Paris ${heureLieu('Europe/Paris')}`;
+  const minutesInde = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).split(':'); return +h * 60 + +m; };
+
+  // Vue agenda façon Google Agenda : un bloc par moment, de son heure à celle du suivant
+  function vueAgenda() {
+    const j = jour();
+    const ms = momentsDe(j);
+    const PX = 64; // pixels par heure
+    const blocs = ms.map((m, i) => {
+      const deb = minutes(heureDe(m));
+      const decalage = deb - minutes(m.heure); // un horaire décalé décale aussi la fin
+      const suiv = ms[i + 1] ? minutes(heureDe(ms[i + 1])) : deb + 90;
+      const fin = m.fin ? minutes(m.fin) + decalage : Math.min(suiv, deb + 120);
+      return { m, deb, fin: Math.max(deb + 5, fin) };
+    });
+    const h0 = Math.floor(Math.min(...blocs.map((b) => b.deb)) / 60);
+    const h1 = Math.ceil(Math.max(...blocs.map((b) => b.fin)) / 60);
+    const y = (min) => ((min - h0 * 60) / 60) * PX;
+    const fmt = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}h${String(min % 60).padStart(2, '0')}`;
+    const lignes = [];
+    for (let h = h0; h <= h1; h++) lignes.push(`<div class="ag-h" style="top:${y(h * 60)}px"><span>${String(h % 24).padStart(2, '0')}h</span></div>`);
+    let basPrec = -Infinity;
+    const cases = blocs.map(({ m, deb, fin }) => {
+      const pl = plansDe(m), n = pl.filter((p) => S.done[p.id]).length;
+      const top = Math.max(y(deb) + 1, basPrec + 2); // un bloc très court ne chevauche pas le suivant
+      const haut = Math.max(26, y(fin) - top - 2);
+      basPrec = top + haut;
+      const court = haut < 52;
+      return `<button type="button" class="ag-b ${lumClass(m.lum)}${court ? ' court' : ''}" style="top:${top}px;height:${haut}px" data-act="goto" data-id="${m.id}">
+        <span class="ag-t">${esc(m.titre)}</span>
+        <span class="ag-s">${fmt(deb)} – ${fmt(fin)}${pl.length ? ` · ${n}/${pl.length} plans` : ''}${m.lum ? ` · ${esc(m.lum)}` : ''}</span>
+        ${!court && m.alerte ? `<span class="ag-a">${esc(m.alerte)}</span>` : ''}</button>`;
+    }).join('');
+    const maintenant = jourAuj && jourAuj.id === j.id ? minutesInde() : null;
+    const ligneNow = maintenant !== null && maintenant >= h0 * 60 && maintenant <= h1 * 60 ? `<div class="ag-now" style="top:${y(maintenant)}px" aria-label="Maintenant"></div>` : '';
+    return `<p class="sub" style="margin-top:8px">Touche un bloc pour voir ses plans.</p>
+      <div class="agenda" style="height:${(h1 - h0) * PX + 12}px">${lignes.join('')}${cases}${ligneNow}</div>` + versionLine();
+  }
+
   function vueJour() {
+    if (S.jourVue === 'agenda') return vueAgenda();
     const j = jour();
     const html = momentsDe(j).map((m) => {
       const h = heureDe(m);
@@ -156,7 +202,7 @@
           <div class="row"><button type="button" class="cancel" data-act="cancel">Annuler</button><button class="ok">Ajouter</button></div>
         </form>` : `<button type="button" class="ghost small" style="margin-top:8px" data-act="add-plan" data-id="${m.id}">+ plan</button>`;
       const lum = m.lum || '';
-      return `<section class="moment ${lumClass(lum)}">${timeCell}<div>
+      return `<section class="moment ${lumClass(lum)}" id="m-${m.id}">${timeCell}<div>
           <div class="mt">${esc(m.titre)}</div><div class="ms">${esc(m.sous || '')}</div>
           <div class="tags">${lum ? `<span class="lumtag">${esc(lum)}</span>` : ''}${m.chapitre ? `<span class="chap">${esc(m.chapitre)}</span>` : ''}</div>
           ${timeForm}
@@ -386,7 +432,7 @@
   function render() {
     const main = $('main');
     const y = main.scrollTop;
-    $('top').innerHTML = header();
+    $('top').innerHTML = `<div class="clock" id="clock">${clockText()}</div>` + header();
     if (!['jour', 'interviews', 'montage', 'technique', 'bilan'].includes(S.tab)) S.tab = 'jour';
     main.innerHTML = { jour: vueJour, interviews: vueInterviews, montage: vueMontage, technique: vueTechnique, bilan: vueBilan }[S.tab]();
     main.scrollTop = y;
@@ -410,6 +456,13 @@
       case 'del-plan': S.extras[el.dataset.m] = (S.extras[el.dataset.m] || []).filter((p) => p.id !== id); delete S.done[id]; return go();
       case 'edit-time': edit = { type: 'time', id }; return render();
       case 'reset-time': delete S.heures[id]; edit = null; return go();
+      case 'vue': S.jourVue = id; edit = null; save(); render(); $('main').scrollTop = 0; return;
+      case 'goto': {
+        S.jourVue = 'liste'; save(); render();
+        const el = document.getElementById('m-' + id);
+        if (el) $('main').scrollTop = el.offsetTop - $('main').offsetTop - 8;
+        return;
+      }
       case 'reset-plan': delete S.planEdits[id]; edit = null; return go();
       case 'cancel': edit = null; return render();
       case 'itv': if (S.itvDone[id]) delete S.itvDone[id]; else S.itvDone[id] = new Date().toISOString(); return go();
@@ -534,6 +587,14 @@
   });
 
   render();
+
+  // Horloge : mise à jour toutes les 20 s, et l'agenda chaque minute (ligne « maintenant »)
+  let derniereMinute = minutesInde();
+  setInterval(() => {
+    const c = $('clock'); if (c) c.textContent = clockText();
+    const mn = minutesInde();
+    if (mn !== derniereMinute) { derniereMinute = mn; if (S.tab === 'jour' && S.jourVue === 'agenda' && !edit) render(); }
+  }, 20000);
 
   // ---------- Hors connexion et mises à jour ----------
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

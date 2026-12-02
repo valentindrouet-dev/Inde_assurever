@@ -31,7 +31,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (req.mode === 'navigate') {
+  const path = new URL(req.url).pathname;
+  const page = req.mode === 'navigate' && (path.endsWith('/') || path.endsWith('/index.html'));
+  if (page) {
     e.respondWith(caches.match('index.html').then((r) => r || fetch(req)));
     return;
   }
