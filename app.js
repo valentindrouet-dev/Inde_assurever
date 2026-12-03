@@ -771,6 +771,8 @@
   }, 20000);
 
   // ---------- Hors connexion et mises à jour ----------
+  // Demande au navigateur de ne jamais effacer les données de l'appli pour gagner de la place.
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then((reg) => {
