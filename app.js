@@ -100,12 +100,13 @@
     const j = jour();
     if (S.tab === 'jour') {
       const { t, d } = compte(j);
-      const vue = S.jourVue === 'agenda' ? 'agenda' : 'liste';
+      const vue = ['agenda', 'carte'].includes(S.jourVue) ? S.jourVue : 'liste';
       return `<div class="meta"><span>${j.court} · ${esc(j.label)}</span><span>soleil ${esc(j.soleil)}</span></div>
         <h1>${esc(j.titre)}</h1>${dayPills()}
         <div class="progress"><div class="seg2" role="group" aria-label="Affichage">
           <button type="button" data-act="vue" data-id="liste" aria-pressed="${vue === 'liste'}">Liste</button>
-          <button type="button" data-act="vue" data-id="agenda" aria-pressed="${vue === 'agenda'}">Agenda</button></div>
+          <button type="button" data-act="vue" data-id="agenda" aria-pressed="${vue === 'agenda'}">Agenda</button>
+          <button type="button" data-act="vue" data-id="carte" aria-pressed="${vue === 'carte'}">Carte</button></div>
           <div class="bar"><i style="width:${t ? Math.round(d / t * 100) : 0}%"></i></div>${d} / ${t} plans</div>`;
     }
     if (S.tab === 'interviews') {
@@ -188,11 +189,75 @@
     }).join('');
     const maintenant = jourAuj && jourAuj.id === j.id ? minutesInde() : null;
     const ligneNow = maintenant !== null && maintenant >= h0 * 60 && maintenant <= h1 * 60 ? `<div class="ag-now" style="top:${y(maintenant)}px" aria-label="Maintenant"></div>` : '';
-    return `<div class="agenda" style="margin-top:16px" style="height:${(h1 - h0) * PX + 12}px">${lignes.join('')}${cases}${ligneNow}</div>` + versionLine();
+    return `<div class="agenda" style="margin-top:16px;height:${(h1 - h0) * PX + 12}px">${lignes.join('')}${cases}${ligneNow}</div>` + versionLine();
+  }
+
+  // ---------- Carte : la zone du voyage, trajets du jour en rouge ----------
+  const MODES = { route: 'Route', train: 'Train', avion: 'Avion', jeep: 'Jeeps' };
+  function vueCarte() {
+    const j = jour();
+    const C = P.carte || { lieux: [], trajets: {} };
+    const W = 360, H = 360, LAT1 = 29.15, LON0 = 74.95, K = 109, CO = 0.89;
+    const xy = (lat, lon) => [(lon - LON0) * CO * K, (LAT1 - lat) * K];
+    const pt = {};
+    C.lieux.forEach((l) => { const [x, y] = xy(l.lat, l.lon); pt[l.id] = { x, y, l }; });
+    pt.paris = { x: 118, y: 10 };
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const ligne = (pts) => 'M' + pts.map(([la, lo]) => xy(la, lo).map(r1).join(' ')).join(' L');
+    // Fonds : rivières, collines, forêt, rose des vents, échelle
+    const deco = `
+      <path d="${ligne([[29.15, 77.18], [28.75, 77.24], [28.45, 77.32], [28.1, 77.45], [27.75, 77.62], [27.45, 77.72], [27.2, 77.98], [27.05, 78.35], [26.85, 78.75]])}" class="cr-riv"/>
+      <path d="${ligne([[25.85, 76.05], [25.97, 76.55], [26.25, 77.2], [26.55, 77.85], [26.7, 78.4], [26.78, 78.75]])}" class="cr-riv"/>
+      <text x="${r1(xy(28.0, 77.55)[0])}" y="${r1(xy(28.0, 77.55)[1])}" class="cr-it">Yamuna</text>
+      <text x="${r1(xy(26.42, 77.62)[0])}" y="${r1(xy(26.42, 77.62)[1])}" class="cr-it">Chambal</text>
+      ${[[27.75, 76.45], [27.55, 76.2], [27.95, 76.7], [27.7, 76.05], [28.1, 76.9]].map(([la, lo]) => { const [x, y] = xy(la, lo); return `<path d="M${r1(x - 7)} ${r1(y + 4)} L${r1(x)} ${r1(y - 4)} L${r1(x + 7)} ${r1(y + 4)}" class="cr-hill"/>`; }).join('')}
+      <text x="${r1(xy(27.42, 75.88)[0])}" y="${r1(xy(27.42, 75.88)[1])}" class="cr-it">Aravalli</text>
+      ${[[26.12, 76.18], [25.98, 76.22], [26.1, 76.02], [25.95, 76.05]].map(([la, lo]) => { const [x, y] = xy(la, lo); return `<circle cx="${r1(x)}" cy="${r1(y)}" r="4" class="cr-tree"/>`; }).join('')}
+      <text x="10" y="300" class="cr-it">Désert du Thar ←</text>
+      <g transform="translate(334 40)"><circle r="16" class="cr-rose"/><path d="M0 -14 L4 0 L0 4 L-4 0 Z" class="cr-n"/><text y="-19" class="cr-nl">N</text></g>
+      <g transform="translate(250 348)"><path d="M0 0 H98 M0 -4 V4 M49 -3 V3 M98 -4 V4" class="cr-scale"/><text x="49" y="-7" class="cr-sc">100 km</text></g>`;
+    const tracer = (t, actif) => {
+      const a = pt[t.de], b = pt[t.a];
+      if (!a || !b) return '';
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
+      const f = t.mode === 'avion' ? 0.22 : 0.1;
+      const d = `M${r1(a.x)} ${r1(a.y)} Q${r1(mx - dy * f)} ${r1(my + dx * f)} ${r1(b.x)} ${r1(b.y)}`;
+      const c = actif ? 'on' : 'off';
+      if (t.mode === 'train') return `<path d="${d}" class="cr-t ${c} train"/><path d="${d}" class="cr-t ${c} rail"/>`;
+      return `<path d="${d}" class="cr-t ${c} ${t.mode}"/>`;
+    };
+    const tous = Object.entries(C.trajets || {});
+    const duJour = (C.trajets && C.trajets[j.id]) || [];
+    const traits = tous.filter(([id]) => id !== j.id).flatMap(([, ts]) => ts.map((t) => tracer(t, false))).join('')
+      + duJour.map((t) => tracer(t, true)).join('');
+    const actifs = new Set(duJour.flatMap((t) => [t.de, t.a]));
+    if (!duJour.length && j.id === 'j5') actifs.add('delhi');
+    const POS = { n: [0, -9, 'middle'], s: [0, 17, 'middle'], e: [8, 4, 'start'], o: [-8, 4, 'end'], ne: [6, -6, 'start'], no: [-6, -6, 'end'], se: [6, 14, 'start'], so: [-6, 14, 'end'] };
+    const points = C.lieux.map((l) => {
+      const p = pt[l.id], [ox, oy, an] = POS[l.pos] || POS.e, on = actifs.has(l.id);
+      return `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${on ? 5 : 3.5}" class="cr-p${on ? ' on' : ''}"/>
+        <text x="${r1(p.x + ox)}" y="${r1(p.y + oy)}" text-anchor="${an}" class="cr-l${on ? ' on' : ''}">${esc(l.nom)}</text>`;
+    }).join('');
+    const paris = duJour.some((t) => t.a === 'paris') ? `<text x="112" y="16" text-anchor="end" class="cr-l on">Paris</text>` : '';
+    const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte du voyage, trajets du ${esc(j.label)} en rouge">
+      <rect x="1" y="1" width="${W - 2}" height="${H - 2}" class="cr-cadre"/>${deco}${traits}${points}${paris}</svg>`;
+    const vus = new Set();
+    const rows = duJour.filter((t) => !vus.has(t.moment) && vus.add(t.moment)).map((t) => {
+      const m = momentsDe(j).find((x) => x.id === t.moment);
+      if (!m) return '';
+      const modes = [...new Set(duJour.filter((u) => u.moment === t.moment).map((u) => MODES[u.mode] || u.mode))].join(' + ');
+      return `<a href="#m-${m.id}" role="button" class="tj" data-act="goto" data-id="${m.id}">
+        <span class="tj-h">${esc(heureDe(m))}</span>
+        <span class="tj-b"><span class="tj-m">${esc(modes)}</span><span class="tj-t">${esc(m.titre)}</span>${m.sous ? `<span class="tj-s">${esc(m.sous)}</span>` : ''}</span></a>`;
+    }).join('');
+    const legende = `<div class="cr-leg"><span><i class="lg route"></i>Route</span><span><i class="lg train"></i>Train</span><span><i class="lg jeep"></i>Jeeps</span><span><i class="lg avion"></i>Avion</span><span><i class="lg off"></i>Autres jours</span></div>`;
+    return `<div class="carte">${svg}</div>${legende}
+      <h2>Trajets du jour</h2>${rows || '<p class="sub">Pas de long trajet : visites dans Old Delhi et New Delhi en cyclo-pousse et en autocar.</p>'}` + versionLine();
   }
 
   function vueJour() {
     if (S.jourVue === 'agenda') return vueAgenda();
+    if (S.jourVue === 'carte') return vueCarte();
     const j = jour();
     const html = momentsDe(j).map((m) => {
       const h = heureDe(m);

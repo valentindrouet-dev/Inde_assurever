@@ -14,6 +14,31 @@ window.PROGRAMME = {
     { id: 'PSSD2', nom: 'Phone SSD 1 To · n°2 (iPhone)' },
     { id: 'SSD2TO', nom: 'SSD 2 To (iPhone)' }
   ],
+  // Carte (vue Jour › Carte) : lieux (lat/lon) et trajets de chaque jour.
+  // pos = côté de l'étiquette (n, s, e, o, ne, no, se, so). mode = route, train, avion ou jeep.
+  carte: {
+    lieux: [
+      { id: 'delhi', nom: 'Delhi', lat: 28.61, lon: 77.21, pos: 'e' },
+      { id: 'agra', nom: 'Agra', lat: 27.17, lon: 78.02, pos: 'ne' },
+      { id: 'kalakho', nom: 'Umaid Palace', lat: 26.83, lon: 76.68, pos: 's' },
+      { id: 'ranth', nom: 'Ranthambore', lat: 26.02, lon: 76.38, pos: 'e' },
+      { id: 'jaipur', nom: 'Jaipur', lat: 26.91, lon: 75.79, pos: 'so' },
+      { id: 'amber', nom: 'Amber', lat: 26.99, lon: 75.85, pos: 'e' },
+      { id: 'samode', nom: 'Samode', lat: 27.20, lon: 75.82, pos: 'no' }
+    ],
+    trajets: {
+      j1: [{ de: 'delhi', a: 'agra', mode: 'train', moment: 'j1-train' }],
+      j2: [{ de: 'agra', a: 'kalakho', mode: 'route', moment: 'j2-route' },
+        { de: 'kalakho', a: 'ranth', mode: 'route', moment: 'j2-umaid' }],
+      j3: [{ de: 'ranth', a: 'jaipur', mode: 'route', moment: 'j3-route' },
+        { de: 'jaipur', a: 'samode', mode: 'route', moment: 'j3-samode' }],
+      j4: [{ de: 'samode', a: 'amber', mode: 'jeep', moment: 'j4-jeeps' },
+        { de: 'amber', a: 'jaipur', mode: 'route', moment: 'j4-vol' },
+        { de: 'jaipur', a: 'delhi', mode: 'avion', moment: 'j4-vol' }],
+      j5: [],
+      j6: [{ de: 'delhi', a: 'paris', mode: 'avion', moment: 'j6-vol' }]
+    }
+  },
   jours: [
     {
       id: 'j1', date: '2026-12-06', court: 'J1', label: 'dimanche 6 déc.', titre: 'Delhi → Agra', soleil: '≈ 7h05 · 17h25',
