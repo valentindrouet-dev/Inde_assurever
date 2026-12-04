@@ -4,7 +4,7 @@
 
 window.PROGRAMME = {
   titre: 'Trophée Assurever · Inde',
-  cameras: ['A7S-A', 'A7S-B', 'iPhone'],
+  cameras: ['A7S-A', 'iPhone'],
   ssd: ['SSD Rushs', 'SSD Sécurité'],
   cartes: [
     { id: 'SD1', nom: 'SD 256 Go · n°1 (A7S III)' },
@@ -115,7 +115,7 @@ window.PROGRAMME = {
         { id: 'j3-sari', heure: '19h15', fin: '19h45', lum: 'INT NUIT', cam: 'A7S iPhone', titre: 'Habillage des saris', sous: 'Avec les femmes du village', chapitre: '6 · Samode', plans: [
           { id: 'j3p7', label: 'Habillage des saris' },
           { id: 'j3p18', label: 'Détails : drapé, bijoux, miroir, sourires' } ] },
-        { id: 'j3-gala', heure: '19h45', fin: '22h00', lum: 'EXT NUIT', cam: 'A7S iPhone', titre: 'Accueil Rajput et dîner au palais', sous: 'Sheesh Mahal, terrasse du Durbar Hall, danses, sitar et tabla', chapitre: '6 · Samode', alerte: '2 A7S III : une en large sur pied, une à l’épaule.', plans: [
+        { id: 'j3-gala', heure: '19h45', fin: '22h00', lum: 'EXT NUIT', cam: 'A7S iPhone', titre: 'Accueil Rajput et dîner au palais', sous: 'Sheesh Mahal, terrasse du Durbar Hall, danses, sitar et tabla', chapitre: '6 · Samode', alerte: 'A7S III en large sur pied, iPhone sur rig à l’épaule.', plans: [
           { id: 'j3p8', label: 'Accueil Rajput : dromadaires, chevaux parés, pétales' },
           { id: 'j3p9', label: 'Sheesh Mahal : la salle des miroirs, le groupe en tenue' },
           { id: 'j3p10', label: 'Le logo Assurever en grains de riz, vu d’en haut' },
@@ -242,14 +242,14 @@ window.PROGRAMME = {
       { id: 'iph7', label: 'Cette appli installée sur l’écran d’accueil et ouverte une fois avec du réseau' },
       { id: 'iph8', label: 'Changer les lentilles de l’iPhone' } ] },
     { id: 'son', titre: 'Son', items: [
-      { id: 'son1', label: 'Micros sans fil chargés, appairés avec chaque A7S III et l’iPhone' },
+      { id: 'son1', label: 'Micros sans fil chargés, appairés avec l’A7S III et l’iPhone' },
       { id: 'son2', label: 'Interview test dans un lieu bruyant, piste de sécurité à -6 dB' },
       { id: 'son3', label: 'Niveaux autour de -12 dB, vérifiés au casque' },
       { id: 'son4', label: 'Bonnettes anti-vent pour le safari et les jeeps' },
       { id: 'son5', label: 'Le son du micro arrive bien dans le fichier vidéo, sur les deux canaux' } ] },
     { id: 'mac', titre: 'MacBook et stockage', items: [
       { id: 'mac1', label: '2 SSD (Rushs et Sécurité), chacun au moins aussi grand que le total calculé' },
-      { id: 'mac2', label: 'SSD formatés, dossiers par jour puis par caméra (A7S-A, A7S-B, iPhone)' },
+      { id: 'mac2', label: 'SSD formatés, dossiers par jour puis par caméra (A7S-A, iPhone)' },
       { id: 'mac3', label: 'Lecteur de cartes testé avec les vraies cartes, vitesse de copie mesurée' },
       { id: 'mac4', label: 'Copie avec vérification (Clone Tool de DaVinci ou logiciel avec checksum)' },
       { id: 'mac5', label: 'Mises à jour de macOS et des logiciels faites, puis plus aucune' },
@@ -267,11 +267,11 @@ window.PROGRAMME = {
       { id: 'dav9', label: 'Export test en H.264 et en ProRes, lu sur un autre écran' },
       { id: 'dav10', label: 'Base de projets sauvegardée, emplacement noté' } ] },
     { id: 'rac', titre: 'Raccord entre les caméras', items: [
-      { id: 'rac1', label: 'Clap filmé par les 3 caméras, timecodes comparés dans DaVinci' },
+      { id: 'rac1', label: 'Clap filmé par les 2 caméras, timecodes comparés dans DaVinci' },
       { id: 'rac2', label: 'Même scène en lumière du jour : charte ou feuille blanche et visages' },
       { id: 'rac3', label: 'Même chose en lumière chaude d’intérieur' },
       { id: 'rac4', label: 'Captures envoyées à Claude pour mesurer les écarts' },
-      { id: 'rac5', label: 'Exposition identique sur les deux A7S III' } ] },
+      { id: 'rac5', label: 'Exposition identique entre l’A7S III et l’iPhone' } ] },
     { id: 'out', titre: 'Suno et outils', items: [
       { id: 'out1', label: 'Abonnement Suno payant actif, conditions d’usage commercial vérifiées' },
       { id: 'out2', label: 'Morceau test généré, téléchargé et importé dans DaVinci' },
@@ -380,7 +380,7 @@ window.PROGRAMME = {
   categoriesInventaire: ['Documents', 'Caméras', 'Alimentation', 'Stockage', 'Lumière', 'Son', 'Informatique', 'Sacs', 'Perso'],
   inventaire: [
     { id: 'inv-iphone', nom: 'iPhone 17 Pro', qte: 1, cat: 'Caméras' },
-    { id: 'inv-a7s', nom: 'Sony Alpha 7S III', qte: 2, cat: 'Caméras' },
+    { id: 'inv-a7s', nom: 'Sony Alpha 7S III', qte: 1, cat: 'Caméras' },
     { id: 'inv-batt-a7s', nom: 'Batteries Sony A7S III', qte: 9, cat: 'Alimentation' },
     { id: 'inv-batt-ext', nom: 'Batterie externe', qte: 1, cat: 'Alimentation' },
     { id: 'inv-chg-ipad', nom: 'Chargeur iPad + câble', qte: 1, cat: 'Alimentation' },
