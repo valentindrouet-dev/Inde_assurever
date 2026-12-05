@@ -43,7 +43,7 @@ window.PROGRAMME = {
     {
       id: 'j1', date: '2026-12-06', court: 'J1', label: 'dimanche 6 déc.', titre: 'Delhi → Agra', soleil: '≈ 7h05 · 17h25',
       moments: [
-        { id: 'j1-arrivee', heure: '10h55', fin: '12h00', lum: 'EXT JOUR', cam: 'A7S iPhone', titre: 'Arrivée à Delhi, vol AI 142', sous: 'Accueil par les guides SITA et rituel Mouli', chapitre: '1 · Arrivée', plans: [
+        { id: 'j1-arrivee', heure: '10h40', fin: '12h00', lum: 'EXT JOUR', cam: 'A7S iPhone', titre: 'Arrivée à Delhi, vol AI 142', sous: 'Accueil par les guides SITA et rituel Mouli', chapitre: '1 · Arrivée', alerte: 'Valises en camion jusqu’à Agra : garder tout le matériel dans le car.', plans: [
           { id: 'j1p1', label: 'Le groupe qui sort de l’aéroport, valises à la main' },
           { id: 'j1p2', label: 'Rituel Mouli : fil rouge noué au poignet, sourires' },
           { id: 'j1p7', label: 'Panneau d’accueil SITA, guides qui attendent le groupe' } ] },
@@ -67,12 +67,12 @@ window.PROGRAMME = {
     {
       id: 'j2', date: '2026-12-07', court: 'J2', label: 'lundi 7 déc.', titre: 'Agra → Ranthambore', soleil: '≈ 7h00 · 17h30',
       moments: [
-        { id: 'j2-pdj', heure: '05h45', fin: '06h30', lum: 'INT NUIT', cam: 'A7S', titre: 'Petit-déjeuner, bagages chargés', sous: 'Restaurant Palato · Taj Agra', chapitre: '2 · Taj Mahal', alerte: 'Batteries chargées la veille : chargeurs interdits au Taj.', plans: [
+        { id: 'j2-pdj', heure: '05h45', fin: '06h30', lum: 'INT NUIT', cam: 'A7S', titre: 'Petit-déjeuner, bagages chargés', sous: 'Collations dans le lobby · petit-déjeuner à emporter après le Taj', chapitre: '2 · Taj Mahal', alerte: 'Batteries chargées la veille : chargeurs interdits au Taj.', plans: [
           { id: 'j2p10', label: 'Bagages chargés dans le car à l’aube' } ] },
         { id: 'j2-carts', heure: '06h30', fin: '06h35', lum: 'EXT NUIT', cam: 'A7S iPhone', titre: 'Golf carts vers le Taj Mahal', sous: '6 golf carts · 800 m', chapitre: '2 · Taj Mahal', plans: [
           { id: 'j2p1', label: 'Golf carts dans la nuit bleue' },
           { id: 'j2p11', label: 'Départ des golf carts, phares dans la nuit' } ] },
-        { id: 'j2-taj', heure: '06h35', fin: '08h30', lum: 'EXT JOUR', cam: 'iPhone', titre: 'Visite du Taj Mahal', sous: 'Contrôle de sécurité à l’entrée · retour 08h30', chapitre: '2 · Taj Mahal', alerte: 'SITA : caméra interdite après la plateforme d’entrée. Pas de rig, pas de chargeurs. Droit caméra à payer sur place.', plans: [
+        { id: 'j2-taj', heure: '06h35', fin: '08h30', lum: 'EXT JOUR', cam: 'iPhone', titre: 'Visite du Taj Mahal', sous: 'Contrôle de sécurité à l’entrée · retour 08h30', chapitre: '2 · Taj Mahal', alerte: 'Interdits : chargeurs et accessoires photo (rig, pied). Caméra interdite après la plateforme d’entrée. Droit caméra sur place.', plans: [
           { id: 'j2p2', label: 'File et contrôle, groupe emmitouflé' },
           { id: 'j2p3', label: 'Découverte du Taj : plan large depuis la porte, puis réactions' },
           { id: 'j2p4', label: 'Lever du soleil sur le marbre, reflets dans le bassin' },
@@ -169,7 +169,7 @@ window.PROGRAMME = {
         { id: 'j5-libre', heure: '13h30', fin: '18h00', lum: 'INT JOUR', cam: 'A7S', titre: 'Après-midi libre à l’hôtel', sous: 'Ou visite de la tombe d’Humayun', chapitre: 'Interviews', note: 'Créneau idéal pour les interviews des dirigeants et des commerciaux.', plans: [
           { id: 'j5p6', label: 'Interviews à l’Imperial' },
           { id: 'j5p15', label: 'Plans de coupe : jardin et piscine de l’Imperial' } ] },
-        { id: 'j5-cloture', heure: '18h30', fin: '22h00', lum: 'INT NUIT', cam: 'A7S', titre: 'Soirée de clôture au Ballroom', sous: 'Présentation SITA 15 min · musique jusqu’à 22h', chapitre: '9 · Clôture', alerte: 'Dans l’hôtel : pas de rig, A7S III.', plans: [
+        { id: 'j5-cloture', heure: '18h30', fin: '22h00', lum: 'INT NUIT', cam: 'A7S', titre: 'Soirée de gala au Ballroom', sous: 'Présentation SITA 15 min · musique jusqu’à 22h · costume ou smoking', chapitre: '9 · Clôture', alerte: 'Dans l’hôtel : pas de rig, A7S III.', plans: [
           { id: 'j5p7', label: 'Tenues de gala, arrivée des participants' },
           { id: 'j5p8', label: 'Discours' },
           { id: 'j5p9', label: 'Piste de danse' },
@@ -185,7 +185,7 @@ window.PROGRAMME = {
         { id: 'j6-aeroport', heure: '08h45', fin: '09h45', lum: 'TRAJET', cam: 'A7S iPhone', titre: 'Transfert vers l’aéroport', sous: '1 h · pas de camion de bagages', chapitre: 'Final', plans: [
           { id: 'j6p2', label: 'Derniers regards depuis l’autocar, aéroport' },
           { id: 'j6p5', label: 'Le groupe au contrôle, dernier regard en arrière' } ] },
-        { id: 'j6-vol', heure: '12h00', fin: '13h00', lum: 'TRAJET', cam: 'A7S iPhone', titre: 'Vol AI 143 vers Paris', sous: 'Arrivée à Paris CDG à 19h05 · garder les e-tickets papier', chapitre: 'Final', plans: [
+        { id: 'j6-vol', heure: '12h45', fin: '13h45', lum: 'TRAJET', cam: 'A7S iPhone', titre: 'Vol AI 143 vers Paris', sous: 'Décollage à 12h45 · heure d’arrivée à vérifier sur le billet · e-tickets papier', chapitre: 'Final', plans: [
           { id: 'j6p3', label: 'L’avion ou le hublot, pour fermer le film' },
           { id: 'j6p6', label: 'Hublot au décollage : fin du voyage (plan final)' } ] }
       ]
@@ -414,13 +414,14 @@ window.PROGRAMME = {
       { titre: 'Carnet de voyage', fichier: 'docs/carnet-voyage-trophee-2026.pdf', detail: 'PDF · 8 pages · disponible hors connexion' }
     ],
     vols: [
-      { sens: 'Aller · samedi 5 déc.', vol: 'AI 142', trajet: 'Paris CDG 20h35 → Delhi 10h55 (+1)' },
-      { sens: 'Retour · vendredi 11 déc.', vol: 'AI 143', trajet: 'Delhi 12h00 → Paris CDG 19h05' }
+      { sens: 'Aller · samedi 5 déc.', vol: 'AI 142', trajet: 'Paris CDG 20h35 → Delhi 10h40 (+1)' },
+      { sens: 'Retour · vendredi 11 déc.', vol: 'AI 143', trajet: 'Delhi 12h45 → Paris CDG (arrivée à vérifier sur le billet)' }
     ],
     volsNote: 'Horaires susceptibles d’être modifiés par la compagnie.',
     contacts: [
       { titre: 'Premier hôtel · Taj Agra', lignes: ['Taj East Gate Road, 282001 Agra', '+91 56223 35555'] },
-      { titre: 'Réceptif SITA', lignes: ['Tower B, Delta Square, M.G. Road, Sector 25', 'Gurgaon 122001, Haryana'] }
+      { titre: 'Réceptif SITA', lignes: ['Tower B, Delta Square, M.G. Road, Sector 25', 'Gurgaon 122001, Haryana'] },
+      { titre: 'Contacts sur place', lignes: ['Morgane David · 06 37 03 27 33', 'Sasha Pereira · 06 30 94 25 87', 'Jean-Noël Esteve · 06 40 47 35 79'] }
     ],
     regles: [
       'Caméra non pro autorisée sur tout le parcours, sauf après la plateforme d’entrée du Taj Mahal.',
