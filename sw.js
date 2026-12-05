@@ -10,7 +10,9 @@ const FILES = [
   'fonts/im-fell-english-latin-400-italic.woff2',
   'fonts/instrument-sans-latin-400-normal.woff2',
   'fonts/instrument-sans-latin-600-normal.woff2',
-  'docs/carnet-voyage-trophee-2026.pdf'
+  'docs/carnet-voyage-trophee-2026.pdf',
+  'docs/programme-trophee-2026-def.pdf',
+  'docs/liste-materiel-tournage.pdf'
 ];
 
 self.addEventListener('install', (e) => {

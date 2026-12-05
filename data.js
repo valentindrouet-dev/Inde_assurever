@@ -412,7 +412,9 @@ window.PROGRAMME = {
   // Technique › Infos
   infos: {
     documents: [
-      { titre: 'Carnet de voyage', fichier: 'docs/carnet-voyage-trophee-2026.pdf', detail: 'PDF · 8 pages · disponible hors connexion' }
+      { titre: 'Programme définitif', fichier: 'docs/programme-trophee-2026-def.pdf', detail: 'PDF · 8 pages · version du 5 déc. · disponible hors connexion' },
+      { titre: 'Carnet de voyage', fichier: 'docs/carnet-voyage-trophee-2026.pdf', detail: 'PDF · 8 pages · disponible hors connexion' },
+      { titre: 'Liste du matériel (douane)', fichier: 'docs/liste-materiel-tournage.pdf', detail: 'PDF · 1 page · FR/EN · valeur estimée 9 329 €' }
     ],
     vols: [
       { sens: 'Aller · samedi 5 déc.', vol: 'AI 142', trajet: 'Paris CDG 20h35 → Delhi 10h40 (+1)' },
