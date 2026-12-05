@@ -115,7 +115,7 @@ window.PROGRAMME = {
         { id: 'j3-sari', heure: '19h15', fin: '19h45', lum: 'INT NUIT', cam: 'A7S iPhone', titre: 'Habillage des saris', sous: 'Avec les femmes du village', chapitre: '6 · Samode', plans: [
           { id: 'j3p7', label: 'Habillage des saris' },
           { id: 'j3p18', label: 'Détails : drapé, bijoux, miroir, sourires' } ] },
-        { id: 'j3-gala', heure: '19h45', fin: '22h00', lum: 'EXT NUIT', cam: 'A7S iPhone', titre: 'Accueil Rajput et dîner au palais', sous: 'Sheesh Mahal, terrasse du Durbar Hall, danses, sitar et tabla', chapitre: '6 · Samode', alerte: 'A7S III en large sur pied, iPhone sur rig à l’épaule.', plans: [
+        { id: 'j3-gala', heure: '19h45', fin: '22h00', lum: 'EXT NUIT', cam: 'A7S iPhone', titre: 'Accueil Rajput et dîner au palais', sous: 'Sheesh Mahal, terrasse du Durbar Hall, danses, sitar et tabla', chapitre: '6 · Samode', alerte: 'iPhone calé en plan large, A7S III à l’épaule.', plans: [
           { id: 'j3p8', label: 'Accueil Rajput : dromadaires, chevaux parés, pétales' },
           { id: 'j3p9', label: 'Sheesh Mahal : la salle des miroirs, le groupe en tenue' },
           { id: 'j3p10', label: 'Le logo Assurever en grains de riz, vu d’en haut' },
@@ -198,7 +198,7 @@ window.PROGRAMME = {
       { id: 'reg2', label: 'A7S III : XAVC HS 4K 50p, 4:2:2 10 bits' },
       { id: 'reg3', label: 'A7S III : S-Log3 / S-Gamut3.Cine, ISO de base 640 ou 12 800' },
       { id: 'reg4', label: 'iPhone : Blackmagic Camera, Apple Log, 50 i/s, obturateur 180°' },
-      { id: 'reg5', label: 'iPhone : ProRes 422 HQ Apple Log sur SSD (rig), HEVC Apple Log 10 bits en interne à la main' },
+      { id: 'reg5', label: 'iPhone : ProRes 422 HQ Apple Log sur SSD, HEVC Apple Log 10 bits en interne quand le SSD n’est pas branché' },
       { id: 'reg6', label: 'Heure : toutes les caméras passées à l’heure indienne à l’atterrissage, en même temps' },
       { id: 'reg7', label: 'A7S III en mode PAL (Sélecteur NTSC/PAL) sur les deux boîtiers, cartes reformatées' },
       { id: 'reg8', label: 'Obturateur 1/100 s en 50 i/s ; à 100 i/s, garder 1/100 s sous lumière artificielle' } ] },
@@ -236,7 +236,7 @@ window.PROGRAMME = {
       { id: 'iph1', label: 'Au moins 200 Go libres, ou SSD externe en USB-C' },
       { id: 'iph2', label: 'Blackmagic Camera : Apple Log, 25 i/s, balance en Kelvin, expo verrouillée, timecode' },
       { id: 'iph3', label: 'ProRes Log sur le SSD externe : 5 min sans coupure' },
-      { id: 'iph4', label: 'Rig complet : poignée, micro, alimentation, chauffe après 15 min' },
+      { id: 'iph4', label: 'iPhone + SSD + micro : test de chauffe après 15 min d’enregistrement' },
       { id: 'iph5', label: 'Verrouillage auto, mode économie et notifications coupés pendant les prises' },
       { id: 'iph6', label: 'Import sur le Mac par câble : temps mesuré pour 10 Go' },
       { id: 'iph7', label: 'Cette appli installée sur l’écran d’accueil et ouverte une fois avec du réseau' },
@@ -287,7 +287,7 @@ window.PROGRAMME = {
     { id: 'mat', titre: 'Matériel à emporter', items: [
       { id: 'mat1', label: 'Téléobjectif pour le safari' },
       { id: 'mat2', label: 'Objectif lumineux pour Samode' },
-      { id: 'mat3', label: 'Pied léger pour le feu d’artifice' },
+      { id: 'mat3', label: 'Feu d’artifice : repérer un appui pour caler la caméra (muret, table)' },
       { id: 'mat4', label: 'Micro-cravate HF pour les interviews' },
       { id: 'mat5', label: '2 adaptateurs universels (prises C, D et M)' },
       { id: 'mat6', label: 'Multiprise française' },
@@ -314,7 +314,7 @@ window.PROGRAMME = {
       'Tout en 50 i/s, mode PAL. Ralentis en 100 i/s.',
       'Obturateur 1/100 s (180°) sur les deux caméras.',
       'A7S III : XAVC HS 4K 50p, 4:2:2 10 bits, S-Log3 / S-Gamut3.Cine.',
-      'iPhone sur rig + SSD : ProRes 422 HQ, Apple Log.',
+      'iPhone + SSD : ProRes 422 HQ, Apple Log.',
       'iPhone à la main : HEVC Apple Log 10 bits, en interne.',
       'iPhone : Vidéo HDR désactivée, tout filmer dans Blackmagic Camera.' ] },
     { id: 'sony', titre: 'Exposition Sony', items: [
@@ -332,14 +332,14 @@ window.PROGRAMME = {
       'Zébra de départ : 50 à 60 % sur la peau (à caler sur le Sony).',
       'ISO jusqu’à ~400 propre, ~800 correct, 1600 en dépannage.',
       'Basse lumière : objectif principal seulement, sinon l’A7S III.',
-      'Pas de diaphragme : ND sur le rig en plein soleil.' ] },
+      'Pas de diaphragme : filtre ND sur l’objectif en plein soleil.' ] },
     { id: 'nuit', titre: 'Basse lumière Sony', items: [
       'ISO 12 800 (2e ISO natif), plus propre que 3200 ou 6400.',
       'Jusqu’à ~25 600, voire 51 200 en dépannage.',
       'Ouverture maximale, objectif lumineux.',
       '1/100 s ; 1/50 s possible sur un plan fixe.',
       'Exposition neutre, ne jamais sous-exposer.',
-      'Feu d’artifice : ISO 640 à 1600, sur pied, zébra C1.' ] },
+      'Feu d’artifice : ISO 640 à 1600, caméra calée, zébra C1.' ] },
     { id: 'kelvin', titre: 'Température de couleur', items: [
       'Plein soleil : 5600 K.',
       'Ombre, ciel couvert : 6000 à 6500 K.',
@@ -361,8 +361,8 @@ window.PROGRAMME = {
       'Annuler le suivi : icône X ou centre de la molette.' ] },
     { id: 'stab', titre: 'Stabilisation', items: [
       'Sony à main levée : SteadyShot Active (léger recadrage).',
-      'Sony sur pied : SteadyShot Off.',
-      'iPhone sur rig stabilisé : Standard.',
+      'Sony posé ou calé : SteadyShot Off.',
+      'iPhone posé ou calé : Standard.',
       'iPhone à main levée : Cinématique.',
       'Éviter la stabilisation dans DaVinci : trop lourde.' ] },
     { id: 'touches', titre: 'Touches Sony', items: [
