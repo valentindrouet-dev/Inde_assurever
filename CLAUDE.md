@@ -24,3 +24,7 @@ Tout nouveau fichier servi doit être ajouté à la liste `FILES` de `sw.js` et 
 - Ne jamais changer la clé `localStorage` ni renommer les `id` de `data.js` (jours, moments, plans, interviews, cartes) : les données cochées sur le téléphone seraient perdues.
 - Interface en français, cibles tactiles de 44 px minimum.
 - Tester sur un iPhone simulé (Playwright) avant de pousser.
+
+## Page de dépôt des voyageurs (`depot/`)
+
+Page séparée (hors appli, hors cache du service worker) où les voyageurs envoient leurs photos et vidéos en qualité d'origine dans le Google Drive de Valentin, sans compte. `depot/Code.gs` est le script Google Apps Script à déployer en application Web ; son URL va dans `depot/config.js`.

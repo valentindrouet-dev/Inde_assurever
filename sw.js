@@ -35,6 +35,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   const path = new URL(req.url).pathname;
+  // La page de dépôt des voyageurs (/depot/) ne fait pas partie de l'appli hors connexion.
+  if (path.includes('/depot/')) return;
   const page = req.mode === 'navigate' && (path.endsWith('/') || path.endsWith('/index.html'));
   if (page) {
     e.respondWith(caches.match('index.html').then((r) => r || fetch(req)));
