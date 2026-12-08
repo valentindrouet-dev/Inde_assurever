@@ -306,7 +306,25 @@ window.PROGRAMME = {
       { id: 'veille2', label: 'Cartes vides et formatées' },
       { id: 'veille3', label: 'Réglages des caméras vérifiés une dernière fois' },
       { id: 'veille4', label: 'Sac caméra en cabine, sous la limite de poids' },
-      { id: 'veille5', label: 'Export « Tout le voyage » fait une fois depuis l’appli (test de sauvegarde)' } ] }
+      { id: 'veille5', label: 'Export « Tout le voyage » fait une fois depuis l’appli (test de sauvegarde)' } ] },
+    { id: 'retour', titre: 'Au retour : rushs et préparation du montage', items: [
+      { id: 'retour1', label: 'Copier tous les rushs sur le disque de montage, rangés par jour' },
+      { id: 'retour2', label: 'Faire une deuxième copie sur un autre disque avant d’effacer cartes et SSD' },
+      { id: 'retour3', label: 'Lire quelques clips de chaque jour pour vérifier les copies' },
+      { id: 'retour4', label: 'Récupérer les photos et vidéos des voyageurs (page de dépôt) dans un dossier « Voyageurs »' },
+      { id: 'retour5', label: 'Tri avec Claude, un jour par session : inventaire, flou, sombre, trop court, sans son' },
+      { id: 'retour6', label: 'Rattacher chaque clip au moment du programme et au chapitre de l’ours' },
+      { id: 'retour7', label: 'Extraire 1 à 2 stills par clip (meilleure image, LUT vers Rec.709), dossier « Stills » par jour' },
+      { id: 'retour8', label: 'Sélectionner 30 à 50 photos du voyage à livrer à Assurever' },
+      { id: 'retour9', label: 'Transcrire les interviews et faire le montage papier (meilleures phrases dans l’ordre de l’ours)' },
+      { id: 'retour10', label: 'Créer le projet DaVinci : UHD 50 i/s, DaVinci Wide Gamut, sortie Rec.709 Gamma 2.4' },
+      { id: 'retour11', label: 'Chutiers par jour et par moment, import des rushs avec les mots-clés et notes du tri' },
+      { id: 'retour12', label: 'Espace couleur d’entrée par caméra : S-Log3 / S-Gamut3.Cine et Apple Log' },
+      { id: 'retour13', label: 'Créer des médias optimisés ou proxys avant de monter' },
+      { id: 'retour14', label: 'Timeline « Ours » avec les 12 blocs et leurs durées cibles' },
+      { id: 'retour15', label: 'Musique Suno générée par séquence' },
+      { id: 'retour16', label: 'Fairlight : compresseur sidechain sur la musique, déclenché par les voix' },
+      { id: 'retour17', label: 'Pack motion design validé et rendu en 4K (titres, cartouches, transitions)' } ] }
   ],
   // Onglet Astuces : l'essentiel des réglages, à relire sur place.
   astuces: [
