@@ -5,7 +5,7 @@ Petite appli web installable sur iPhone (PWA), hors connexion, pour le tournage 
 ## Structure
 
 - `data.js` : programme SITA jour par jour, plans à tourner, alertes, interviews, cartes. Modifier le contenu de base ici.
-- `app.js` : logique et rendu (JS sans framework, sans build). L'état utilisateur est dans `localStorage` (clé `inde-assurever-v1`) : plans cochés (avec l'heure), plans ajoutés, horaires décalés, notes, interviews, cartes, copies SSD.
+- `app.js` : logique et rendu (JS sans framework, sans build). L'état utilisateur est dans `localStorage` (clé `inde-assurever-v1`) : plans cochés (avec l'heure), plans ajoutés, horaires décalés, notes, interviews, cartes, copies SSD, rushs par jour (`rushs` : nombre de plans et Go, Sony A7S / iPhone, saisis dans Bilan).
 - `style.css` : style « carnet d'aventure » (parchemin, rouge #B0141D, IM Fell English SC + Instrument Sans, polices hébergées dans `fonts/`).
 - `sw.js` : service worker, cache de tous les fichiers pour le hors connexion.
 - `version.js` : numéro de version affiché en bas de chaque écran.

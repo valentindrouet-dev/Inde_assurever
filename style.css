@@ -238,3 +238,20 @@ input[type=number]{width:100%;min-height:44px;padding:8px 10px;border-radius:6px
 .tj-m{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
 .tj-t{font-weight:600;font-size:15px}
 .tj-s{font-size:13px;color:var(--mute)}
+
+/* Bilan : rushs par jour (plans et Go, Sony / iPhone) */
+.rsaisie{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.rsaisie .h{font-size:12px;font-weight:600;text-align:center}
+.rsaisie .cam{font-weight:600}
+.rsaisie input{text-align:center}
+.rtab{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;font-size:13px}
+.rtab>div{padding:6px 4px;border-radius:6px;background:var(--card);border:1px solid var(--line);text-align:center;line-height:1.2;min-width:0}
+.rtab .h{background:none;border:none;font-weight:600;font-size:12px;padding:2px}
+.rtab .rj{font-weight:600;display:flex;align-items:center;justify-content:center}
+.rtab .rj.cur{color:var(--red)}
+.rtab b{display:block;font-size:15px}
+.rtab span{font-size:12px;color:var(--mute)}
+.rtab .vide{color:var(--line)}
+.rtab .tot{background:#EFE3C8}
+.rtab .pct{background:none;border:none;font-size:12px;color:var(--mute)}
+.rnote{font-size:12px;color:var(--mute);margin:6px 0 0}

@@ -32,6 +32,7 @@
     invExtra: [],    // objets ajoutés
     invEdits: {},    // objetId -> champs modifiés (ou {supprime:true})
     invMode: 'depart',
+    rushs: {},       // jourId -> { A7S: {n, go}, iPhone: {n, go} } (texte saisi)
     tab: 'jour', jour: 'j1', filtre: 'Tous', techSub: 'place', jourVue: 'liste'
   });
   let S = vide();
@@ -486,6 +487,58 @@
       `<section class="ours"><div class="ours-h"><span class="ours-t">Interviews à répartir</span></div><ul class="ours-l">${autres}</ul></section>` + versionLine();
   }
 
+  // ---------- Rushs : nombre de plans et Go par jour et par caméra ----------
+  const RUSH_CAMS = [{ k: 'A7S', nom: 'Sony A7S III', court: 'Sony' }, { k: 'iPhone', nom: 'iPhone', court: 'iPhone' }];
+  const num = (v) => { const x = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isFinite(x) && x > 0 ? x : 0; };
+  const fmt = (x) => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  const rushDe = (jid, cam) => ((S.rushs[jid] || {})[cam] || {});
+  const rushJour = (jid) => {
+    const r = {}; let n = 0, go = 0;
+    RUSH_CAMS.forEach(({ k }) => { const x = rushDe(jid, k); r[k] = { n: num(x.n), go: num(x.go) }; n += r[k].n; go += r[k].go; });
+    return { ...r, n, go, saisi: n > 0 || go > 0 };
+  };
+  function rushTotaux() {
+    const t = { n: 0, go: 0, jours: 0 };
+    RUSH_CAMS.forEach(({ k }) => { t[k] = { n: 0, go: 0 }; });
+    P.jours.forEach((j) => {
+      const r = rushJour(j.id);
+      if (r.saisi) t.jours++;
+      RUSH_CAMS.forEach(({ k }) => { t[k].n += r[k].n; t[k].go += r[k].go; });
+      t.n += r.n; t.go += r.go;
+    });
+    return t;
+  }
+  const cell = (n, go) => (n || go ? `<b>${fmt(n)}</b><span>${fmt(go)} Go</span>` : '<span class="vide">·</span>');
+  function bilanVoyage() {
+    const t = rushTotaux();
+    const lignes = P.jours.map((j) => {
+      const r = rushJour(j.id);
+      return `<div class="rj${j.id === S.jour ? ' cur' : ''}">${esc(j.court)}</div>` +
+        RUSH_CAMS.map(({ k }) => `<div>${cell(r[k].n, r[k].go)}</div>`).join('') + `<div class="tot">${cell(r.n, r.go)}</div>`;
+    }).join('');
+    const pct = (x) => (t.go ? Math.round((x / t.go) * 100) + ' %' : '–');
+    const [totV, totU] = t.go >= 1000 ? [fmt(t.go / 1000), 'To'] : [fmt(t.go), 'Go'];
+    return `<div class="stats">
+        <div class="stat"><b>${fmt(t.n)}</b><span>plans au total</span></div>
+        <div class="stat"><b>${totV}</b><span>${totU} de rushs</span></div>
+        <div class="stat"><b>${t.jours ? fmt(t.go / t.jours) : '0'}</b><span>Go par jour (moy.)</span></div></div>
+      <div class="rtab">
+        <div class="h">Jour</div>${RUSH_CAMS.map(({ court }) => `<div class="h">${court}</div>`).join('')}<div class="h">Total</div>
+        ${lignes}
+        <div class="rj tot">Voyage</div>${RUSH_CAMS.map(({ k }) => `<div class="tot">${cell(t[k].n, t[k].go)}</div>`).join('')}<div class="tot">${cell(t.n, t.go)}</div>
+        <div class="pct">Part</div>${RUSH_CAMS.map(({ k }) => `<div class="pct">${pct(t[k].go)}</div>`).join('')}<div class="pct"></div>
+      </div>
+      <p class="rnote">Par case : nombre de plans, puis gigas.</p>`;
+  }
+  function saisieRushs(j) {
+    return `<div class="rsaisie">
+      <span></span><span class="h">Plans</span><span class="h">Go</span>
+      ${RUSH_CAMS.map(({ k, nom }) => { const x = rushDe(j.id, k); return `<span class="cam">${nom}</span>
+        <input type="text" inputmode="numeric" data-rush="${k}" data-champ="n" data-jour="${j.id}" value="${esc(x.n || '')}" placeholder="0" aria-label="${nom} : nombre de plans du ${esc(j.court)}">
+        <input type="text" inputmode="decimal" data-rush="${k}" data-champ="go" data-jour="${j.id}" value="${esc(x.go || '')}" placeholder="0" aria-label="${nom} : gigas du ${esc(j.court)}">`; }).join('')}
+    </div>`;
+  }
+
   // ---------- Vue Bilan ----------
   function bilanData(j) {
     const { t, d } = compte(j);
@@ -505,16 +558,15 @@
   function vueBilan() {
     const j = jour();
     const b = bilanData(j);
-    const rest = b.restants.length
-      ? b.restants.map(({ m, p }) => `<div class="item"><div class="t">${esc(p.label)}</div><div class="s">${esc(heureDe(m))} · ${esc(m.titre)}</div></div>`).join('')
-      : '<div class="ok-line">Tous les plans du jour sont cochés.</div>';
     const itvRest = b.itvJour.filter((i) => !S.itvDone[i.id]).map((i) => `<div class="item"><div class="t">Interview ${esc(i.cat)} · ${esc(i.nom)}</div><div class="s">${esc(i.ou || '')}</div></div>`).join('');
     const dormir = b.manque.length ? `<div class="warn">${b.manque.map(esc).join('<br>')}</div>` : '<div class="ok-line">Toutes les copies sont faites.</div>';
     return `<div class="stats">
         <div class="stat"><b>${b.d}/${b.t}</b><span>plans faits</span></div>
         <div class="stat"><b>${b.itvFaites.length}/${b.itvJour.length}</b><span>interviews</span></div>
         <div class="stat"><b>${b.nCopies}/${b.totalCopies}</b><span>copies SSD</span></div></div>
-      <h2>À rattraper</h2>${rest}${itvRest}
+      <h2>Rushs du ${esc(j.court)}</h2>${saisieRushs(j)}
+      <h2>Bilan du voyage</h2><div id="bilan-voyage">${bilanVoyage()}</div>
+      ${itvRest ? '<h2>Interviews à faire</h2>' + itvRest : ''}
       <h2>Avant de dormir</h2>${dormir}
       <h2>Notes du jour</h2><textarea id="notes" data-jour="${j.id}" placeholder="Lumière, imprévus, idées de montage…">${esc(S.notes[j.id] || '')}</textarea>
       <h2>Pour Claude</h2>
@@ -535,6 +587,7 @@
       })),
       interviews: b.itvJour.map((i) => ({ nom: i.nom, profil: i.cat, fonction: i.role, ou: i.ou, faite: !!S.itvDone[i.id], faite_a: S.itvDone[i.id] || null, cameras: S.itvCam[i.id] || [] })),
       copies: Object.fromEntries(copiesDe(j.id).map((c) => [c.cam, { [P.ssd[0]]: c.v[0], [P.ssd[1]]: c.v[1] }])),
+      rushs: (() => { const r = rushJour(j.id); return Object.fromEntries([...RUSH_CAMS.map(({ k, nom }) => [nom, { plans: r[k].n, go: r[k].go }]), ['total', { plans: r.n, go: r.go }]]); })(),
       notes: S.notes[j.id] || ''
     };
   }
@@ -550,6 +603,8 @@
     e.interviews.forEach((i) => l.push(`  ${i.faite ? '[x]' : '[ ]'} ${i.nom} · ${i.profil} · ${i.ou}`));
     l.push('', 'Copies :');
     Object.entries(e.copies).forEach(([cam, v]) => l.push(`  ${cam} : ${Object.entries(v).map(([s, ok]) => s + ' ' + (ok ? 'OK' : 'non')).join(', ')}`));
+    l.push('', 'Rushs :');
+    Object.entries(e.rushs).forEach(([cam, v]) => l.push(`  ${cam} : ${fmt(v.plans)} plans · ${fmt(v.go)} Go`));
     l.push('', 'Notes :', e.notes || '(aucune)');
     return l.join('\n');
   }
@@ -645,6 +700,7 @@
       case 'export-jour': { const j = jour(); return partager(`inde-${j.court}-${j.date}.json`, { ...entete(), jour: { id: j.id, date: j.date, titre: j.titre }, ...exportJour(j) }); }
       case 'export-tout': return partager(`inde-voyage-${new Date().toISOString().slice(0, 10)}.json`, {
         ...entete(), jours: P.jours.map((j) => ({ id: j.id, date: j.date, titre: j.titre, ...exportJour(j) })),
+        bilan_rushs: (() => { const t = rushTotaux(); return Object.fromEntries([...RUSH_CAMS.map(({ k, nom }) => [nom, { plans: t[k].n, go: t[k].go }]), ['total', { plans: t.n, go: t.go }]]); })(),
         cartes: cartes().map((c) => ({ carte: c.nom, etat: ETATS[S.cartes[c.id] || 0] })),
         inventaire: inventaire().map((i) => ({ objet: i.nom, quantite: i.qte, categorie: i.cat, depart: !!S.inv.depart[i.id], retour: !!S.inv.retour[i.id] })),
         sauvegarde: S
@@ -737,6 +793,14 @@
 
   document.addEventListener('input', (ev) => {
     if (ev.target.id === 'notes') { S.notes[ev.target.dataset.jour] = ev.target.value; save(); }
+    const rk = ev.target.dataset && ev.target.dataset.rush;
+    if (rk) {
+      const jid = ev.target.dataset.jour;
+      S.rushs[jid] = S.rushs[jid] || {};
+      S.rushs[jid][rk] = { ...(S.rushs[jid][rk] || {}), [ev.target.dataset.champ]: ev.target.value.trim() };
+      save();
+      const box = $('bilan-voyage'); if (box) box.innerHTML = bilanVoyage();
+    }
   });
 
   document.addEventListener('change', (ev) => {
