@@ -55,9 +55,9 @@ li.fail{border-color:var(--red)}
   <label class="t" for="nom">Votre prénom</label>
   <input type="text" id="nom" autocomplete="given-name" placeholder="Prénom et nom">
 
-  <label class="pick" id="pick"><input type="file" id="files" multiple accept="image/*,video/*,image/heic,image/heif,video/quicktime,video/mp4"><span id="pickTxt">Choisir photos et vidéos</span></label>
+  <label class="pick" id="pick"><input type="file" id="files" multiple accept="image/*,video/*,image/heic,image/heif,video/quicktime,video/mp4"><span id="pickTxt">Choisir jusqu’à 15 photos ou vidéos</span></label>
 
-  <p class="astuce">Sur iPhone : dans la photothèque, touchez <b>Options</b>, puis sélectionnez le format <b>Actuel</b>, pour envoyer l’original sans conversion.<br><b>Par lots de 10 fichiers maximum</b> : l’iPhone les prépare bien plus vite.</p>
+  <p class="astuce">Sur iPhone : dans la photothèque, touchez <b>Options</b>, puis sélectionnez le format <b>Actuel</b>, pour envoyer l’original sans conversion.<br><b>15 fichiers maximum par envoi</b> : l’iPhone les prépare bien plus vite.</p>
 
   <label class="ok"><input type="checkbox" id="consent"> J’accepte que ces images soient utilisées dans la vidéo du Trophée Assurever (web et salons).</label>
 
@@ -87,7 +87,7 @@ li.fail{border-color:var(--red)}
   try { $('nom').value = localStorage.getItem('depot-nom') || ''; } catch (e) {}
   const check = () => {
     const n = $('files').files.length;
-    $('pickTxt').textContent = n ? `${n} fichier${n > 1 ? 's' : ''} choisi${n > 1 ? 's' : ''}` : 'Choisir photos et vidéos';
+    $('pickTxt').textContent = n ? `${n} fichier${n > 1 ? 's' : ''} choisi${n > 1 ? 's' : ''}` : 'Choisir jusqu’à 15 photos ou vidéos';
     $('go').disabled = busy || !n || !$('consent').checked || !$('nom').value.trim();
   };
   ['input', 'change'].forEach((ev) => document.addEventListener(ev, check));
