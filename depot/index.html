@@ -17,9 +17,6 @@ h1{font:400 34px/1.05 "IM Fell English SC",Georgia,serif;margin:0 0 6px}
 .sub{color:var(--mute);margin:0 0 20px}
 label.t{display:block;font-weight:600;margin:18px 0 8px}
 input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;color:inherit}
-.days{display:flex;flex-wrap:wrap;gap:8px}
-.days button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);font:inherit;color:inherit}
-.days button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--cream)}
 .pick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin-top:8px;border:2px dashed var(--line);border-radius:12px;background:var(--card);font-weight:600;cursor:pointer}
 .pick input{display:none}
 .ok{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-size:14px;color:var(--mute)}
@@ -35,6 +32,8 @@ li .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
 li.done .bar i{background:var(--green)}
 li.fail{border-color:var(--red)}
+.astuce{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--card);font-size:14px;border-radius:0 8px 8px 0}
+.total{margin-top:14px;font-size:14px;color:var(--mute)}
 .tips{margin-top:26px;font-size:14px;color:var(--mute)}
 .tips b{color:var(--ink)}
 </style>
@@ -48,49 +47,43 @@ li.fail{border-color:var(--red)}
   <label class="t" for="nom">Votre prénom</label>
   <input type="text" id="nom" autocomplete="given-name" placeholder="Prénom et nom">
 
-  <label class="t">Le jour</label>
-  <div class="days" id="days" role="group" aria-label="Jour des images"></div>
+  <label class="pick" id="pick"><input type="file" id="files" multiple accept="image/*,video/*,image/heic,image/heif,video/quicktime,video/mp4"><span id="pickTxt">Choisir photos et vidéos</span></label>
 
-  <label class="pick" id="pick"><input type="file" id="files" multiple accept="image/*,video/*"><span id="pickTxt">Choisir photos et vidéos</span></label>
+  <p class="astuce">Sur iPhone : dans la photothèque, touchez <b>Options</b> en haut, puis <b>Actuel</b>, pour envoyer l’original sans conversion.</p>
 
   <label class="ok"><input type="checkbox" id="consent"> J’accepte que ces images soient utilisées dans la vidéo du Trophée Assurever (web et salons).</label>
 
   <button class="go" id="go" type="button" disabled>Envoyer</button>
   <div class="err" id="err" role="alert"></div>
+  <div class="total" id="total" aria-live="polite"></div>
   <ul id="list"></ul>
 
   <div class="tips">
-    <p><b>Gardez cette page ouverte</b> pendant l’envoi, de préférence en Wi-Fi : une vidéo 4K pèse lourd.</p>
-    <p><b>Vos meilleures seulement</b> : 5 à 10 par jour, c’est parfait. Vidéos à l’horizontale de préférence.</p>
+    <p><b>Gardez cette page ouverte</b> et l’écran allumé pendant l’envoi, de préférence en Wi-Fi.</p>
+    <p><b>Le choix d’une vidéo prend du temps ?</b> C’est l’iPhone qui la prépare (ou la télécharge depuis iCloud) : patientez, c’est normal.</p>
+    <p><b>Vos meilleures seulement</b> : vidéos à l’horizontale de préférence.</p>
   </div>
 </main>
 <script>
 (() => {
   const API = window.DEPOT_API || '';
-  const DAYS = ['J1 · Delhi-Agra', 'J2 · Taj, Ranthambore', 'J3 · Jaipur, Samode', 'J4 · Amber', 'J5 · Delhi', 'J6 · Retour', 'Autre'];
-  const CHUNK = 8 * 1024 * 1024;
+  const CHUNK = 32 * 1024 * 1024; // multiple de 256 Ko (exigence Drive)
+  const PARALLELE = 3;
   const $ = (id) => document.getElementById(id);
-  let day = -1, busy = false;
+  let busy = false, wake = null;
   try { $('nom').value = localStorage.getItem('depot-nom') || ''; } catch (e) {}
-  $('days').innerHTML = DAYS.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="false">${d}</button>`).join('');
   const check = () => {
     const n = $('files').files.length;
     $('pickTxt').textContent = n ? `${n} fichier${n > 1 ? 's' : ''} choisi${n > 1 ? 's' : ''}` : 'Choisir photos et vidéos';
-    $('go').disabled = busy || !n || day < 0 || !$('consent').checked || !$('nom').value.trim();
+    $('go').disabled = busy || !n || !$('consent').checked || !$('nom').value.trim();
   };
-  $('days').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    day = +b.dataset.i;
-    [...$('days').children].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    check();
-  });
   ['input', 'change'].forEach((ev) => document.addEventListener(ev, check));
   const human = (b) => b > 1e9 ? (b / 1e9).toFixed(1) + ' Go' : (b / 1e6).toFixed(b > 1e7 ? 0 : 1) + ' Mo';
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   async function session(f) {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ name: $('nom').value.trim(), day, filename: f.name, mimeType: f.type, size: f.size, consent: true }) });
+      body: JSON.stringify({ name: $('nom').value.trim(), filename: f.name, mimeType: f.type || 'application/octet-stream', size: f.size, consent: true }) });
     const j = await r.json();
     if (!j.ok || !j.url) throw new Error(j.error || 'Session refusée');
     return j.url;
@@ -108,12 +101,12 @@ li.fail{border-color:var(--red)}
       }
     }
   }
-  async function envoyer(f, li) {
+  async function envoyer(f, li, onTotal) {
     const bar = li.querySelector('i'), st = li.querySelector('.s');
     const url = await session(f);
     let start = 0;
     while (start < f.size) {
-      const fini = await put(url, f, start, (b) => { bar.style.width = (b / f.size * 100).toFixed(1) + '%'; st.textContent = Math.round(b / f.size * 100) + ' %'; });
+      const fini = await put(url, f, start, (b) => { bar.style.width = (b / f.size * 100).toFixed(1) + '%'; st.textContent = Math.round(b / f.size * 100) + ' %'; onTotal(b); });
       start = Math.min(start + CHUNK, f.size);
       if (fini) break;
     }
@@ -128,11 +121,25 @@ li.fail{border-color:var(--red)}
       li.innerHTML = `<div class="n"><span>${esc(f.name)} · ${human(f.size)}</span><span class="s">en attente</span></div><div class="bar"><i></i></div>`;
       $('list').prepend(li); return li;
     });
-    let ok = 0;
-    for (let k = 0; k < files.length; k++) {
-      try { await envoyer(files[k], lis[k]); lis[k].classList.add('done'); lis[k].querySelector('.s').textContent = 'envoyé'; ok++; }
-      catch (e) { lis[k].classList.add('fail'); lis[k].querySelector('.s').textContent = 'échec, réessayez'; }
-    }
+    try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    const totalOctets = files.reduce((a, f) => a + f.size, 0), faits = files.map(() => 0), t0 = Date.now();
+    const majTotal = () => {
+      const b = faits.reduce((a, x) => a + x, 0), s = (Date.now() - t0) / 1000, v = b / Math.max(s, 1);
+      const reste = v > 0 ? Math.round((totalOctets - b) / v / 60) : 0;
+      $('total').textContent = `${human(b)} sur ${human(totalOctets)} · ${(v * 8 / 1e6).toFixed(0)} Mbit/s` + (b < totalOctets && s > 5 ? ` · encore ${reste < 1 ? 'moins d’une' : 'environ ' + reste} min` : '');
+    };
+    let ok = 0, k = 0;
+    const travailleur = async () => {
+      while (k < files.length) {
+        const i = k++;
+        try {
+          await envoyer(files[i], lis[i], (b) => { faits[i] = b; majTotal(); });
+          lis[i].classList.add('done'); lis[i].querySelector('i').style.width = '100%'; lis[i].querySelector('.s').textContent = 'envoyé'; ok++;
+        } catch (e) { lis[i].classList.add('fail'); lis[i].querySelector('.s').textContent = 'échec, réessayez'; }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(PARALLELE, files.length) }, travailleur));
+    try { await wake?.release(); } catch (e) {} wake = null;
     $('err').textContent = ok === files.length ? '' : `${files.length - ok} fichier(s) non envoyé(s). Réessayez en Wi-Fi.`;
     $('files').value = ''; busy = false; check();
     if (ok === files.length) $('pickTxt').textContent = `Merci ! ${ok} fichier${ok > 1 ? 's' : ''} envoyé${ok > 1 ? 's' : ''}. En ajouter d’autres`;
